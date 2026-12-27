@@ -1,0 +1,1 @@
+ALTER TABLE "bots" ADD COLUMN "peerIsolation" BOOLEAN NOT NULL DEFAULT false;

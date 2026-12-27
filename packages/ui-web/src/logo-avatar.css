@@ -1,0 +1,2190 @@
+@import "@saygoru/ui-tokens/css";
+
+.saygoru-logo-avatar {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: middle;
+}
+.logo-avatar-body {
+  transform-origin: 50px 84px;
+}
+.logo-avatar-gaze {
+  transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.logo-avatar-glint {
+  fill: var(--logo-eye-light);
+  opacity: 0.15;
+}
+.logo-avatar-eye-lid {
+  transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Separate clocks keep a bot's two eyes paired without synchronising the fleet. */
+.saygoru-logo-avatar[data-motion="true"] .logo-avatar-eye {
+  animation: var(--logo-blink-name) var(--logo-blink-duration) ease-in-out var(--logo-blink-delay)
+    infinite;
+}
+.saygoru-logo-avatar[data-motion="true"] .logo-avatar-body,
+.saygoru-logo-avatar[data-motion="true"] .logo-avatar-scan,
+.saygoru-logo-avatar:where([data-motion="true"]) .logo-avatar-eye-lid,
+.saygoru-logo-avatar[data-motion="true"] .logo-avatar-action {
+  animation-duration: var(--logo-move-duration);
+  animation-delay: var(--logo-move-delay);
+  animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1);
+  animation-iteration-count: infinite;
+}
+.saygoru-logo-avatar[data-motion="true"]
+  .logo-avatar-layer:where([data-activity="working"])
+  .logo-avatar-body {
+  animation-name: logo-avatar-breathe;
+}
+
+.logo-avatar-layer:where([data-activity="reading"]) .logo-avatar-gaze {
+  transform: translate(-10px, -5px);
+}
+.logo-avatar-layer:where([data-activity="reading"]) .logo-avatar-eye-lid {
+  transform: scaleY(0.76);
+}
+.logo-avatar-layer:where([data-activity="writing"]) .logo-avatar-gaze {
+  transform: translate(0, 10px);
+}
+.logo-avatar-layer:where([data-activity="writing"]) .logo-avatar-eye-lid {
+  transform: scaleY(0.62);
+}
+.logo-avatar-layer:where([data-activity="thinking"]) .logo-avatar-gaze {
+  transform: translate(calc(-3px * var(--logo-side)), -4px);
+}
+.logo-avatar-layer:where([data-activity="thinking"]) .logo-avatar-eye-lid {
+  transform: scaleY(0.8);
+}
+.logo-avatar-layer:where([data-activity="computer"]) .logo-avatar-eye-lid {
+  transform: scaleY(1.12);
+}
+.logo-avatar-layer:where([data-activity="error"]) .logo-avatar-eye-lid {
+  transform: scaleY(0.68);
+}
+.logo-avatar-layer:where([data-activity="waiting"]) .logo-avatar-eye-lid {
+  transform: scaleY(0.9);
+}
+
+.saygoru-logo-avatar[data-motion="true"]
+  .logo-avatar-layer:where([data-activity="reading"])
+  .logo-avatar-scan {
+  animation-name: logo-avatar-read;
+}
+.saygoru-logo-avatar[data-motion="true"]
+  .logo-avatar-layer:where([data-activity="writing"])
+  .logo-avatar-scan {
+  animation-name: logo-avatar-write;
+}
+.saygoru-logo-avatar[data-motion="true"]
+  .logo-avatar-layer:where([data-activity="writing"])
+  .logo-avatar-body {
+  animation-name: logo-avatar-write-body;
+}
+.saygoru-logo-avatar[data-motion="true"]
+  .logo-avatar-layer:where([data-activity="thinking"])
+  .logo-avatar-scan {
+  animation-name: logo-avatar-think;
+}
+.saygoru-logo-avatar[data-motion="true"]
+  .logo-avatar-layer:where([data-activity="computer"])
+  .logo-avatar-scan {
+  animation-name: logo-avatar-computer;
+}
+.saygoru-logo-avatar[data-motion="true"]
+  .logo-avatar-layer:where([data-activity="idle"])
+  .logo-avatar-scan {
+  animation-name: saygoru-idle-glance;
+}
+@keyframes saygoru-idle-glance {
+  0%,
+  17%,
+  39%,
+  58%,
+  82%,
+  100% {
+    transform: translate(0, 0);
+  }
+  19%,
+  34% {
+    transform: translate(calc(5px * var(--logo-side)), -1px);
+  }
+  61%,
+  77% {
+    transform: translate(calc(-4px * var(--logo-side)), 2px);
+  }
+}
+
+.saygoru-logo-avatar .logo-avatar-layer:where([data-activity="error"]) .logo-avatar-eye,
+.saygoru-logo-avatar .logo-avatar-layer:where([data-activity="waiting"]) .logo-avatar-eye {
+  animation: none;
+}
+
+/* Pausing preserves phase; no timers, animation frames or React updates drive motion. */
+.saygoru-logo-avatar[data-paused="true"][data-motion] .logo-avatar-body,
+.saygoru-logo-avatar[data-paused="true"][data-motion] .logo-avatar-scan,
+.saygoru-logo-avatar[data-paused="true"][data-motion] .logo-avatar-eye,
+.saygoru-logo-avatar[data-paused="true"][data-motion] .logo-avatar-eye-lid,
+.saygoru-logo-avatar[data-paused="true"][data-motion] .logo-avatar-action {
+  animation-play-state: paused;
+}
+
+@keyframes logo-avatar-blink-three {
+  0.000000% {
+    transform: scaleY(1);
+  }
+  17.083333% {
+    transform: scaleY(1);
+  }
+  17.291667% {
+    transform: scaleY(0.06);
+  }
+  17.375000% {
+    transform: scaleY(0.06);
+  }
+  17.750000% {
+    transform: scaleY(1);
+  }
+  47.916667% {
+    transform: scaleY(1);
+  }
+  48.125000% {
+    transform: scaleY(0.06);
+  }
+  48.208333% {
+    transform: scaleY(0.06);
+  }
+  48.583333% {
+    transform: scaleY(1);
+  }
+  83.333333% {
+    transform: scaleY(1);
+  }
+  83.541667% {
+    transform: scaleY(0.06);
+  }
+  83.625000% {
+    transform: scaleY(0.06);
+  }
+  84.000000% {
+    transform: scaleY(1);
+  }
+  100.000000% {
+    transform: scaleY(1);
+  }
+}
+@keyframes logo-avatar-blink-four {
+  0.000000% {
+    transform: scaleY(1);
+  }
+  13.333333% {
+    transform: scaleY(1);
+  }
+  13.541667% {
+    transform: scaleY(0.06);
+  }
+  13.625000% {
+    transform: scaleY(0.06);
+  }
+  14.000000% {
+    transform: scaleY(1);
+  }
+  37.083333% {
+    transform: scaleY(1);
+  }
+  37.291667% {
+    transform: scaleY(0.06);
+  }
+  37.375000% {
+    transform: scaleY(0.06);
+  }
+  37.750000% {
+    transform: scaleY(1);
+  }
+  59.166667% {
+    transform: scaleY(1);
+  }
+  59.375000% {
+    transform: scaleY(0.06);
+  }
+  59.458333% {
+    transform: scaleY(0.06);
+  }
+  59.833333% {
+    transform: scaleY(1);
+  }
+  87.916667% {
+    transform: scaleY(1);
+  }
+  88.125000% {
+    transform: scaleY(0.06);
+  }
+  88.208333% {
+    transform: scaleY(0.06);
+  }
+  88.583333% {
+    transform: scaleY(1);
+  }
+  100.000000% {
+    transform: scaleY(1);
+  }
+}
+@keyframes logo-avatar-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.005);
+  }
+}
+@keyframes logo-avatar-read {
+  0%,
+  6%,
+  96%,
+  100% {
+    transform: translate(0, 0);
+  }
+  24%,
+  28% {
+    transform: translate(20px, 0);
+  }
+  34%,
+  38% {
+    transform: translate(0, 5px);
+  }
+  54%,
+  58% {
+    transform: translate(20px, 5px);
+  }
+  64%,
+  68% {
+    transform: translate(0, 10px);
+  }
+  84%,
+  88% {
+    transform: translate(20px, 10px);
+  }
+}
+@keyframes logo-avatar-write {
+  0%,
+  10%,
+  26%,
+  56%,
+  74%,
+  100% {
+    transform: translateY(0);
+  }
+  18% {
+    transform: translateY(3px);
+  }
+  64% {
+    transform: translateY(6px);
+  }
+}
+@keyframes logo-avatar-write-body {
+  0%,
+  10%,
+  26%,
+  56%,
+  74%,
+  100% {
+    transform: translateY(0);
+  }
+  18% {
+    transform: translateY(0.9px);
+  }
+  64% {
+    transform: translateY(1.4px);
+  }
+}
+/* Soft thinking gaze is an original Saygoru pose study, not a runtime reasoning signal. */
+@keyframes logo-avatar-think {
+  0%,
+  8%,
+  100% {
+    transform: translate(0, -2px);
+  }
+  24%,
+  40% {
+    transform: translate(calc(-9px * var(--logo-side)), -8px);
+  }
+  56%,
+  65% {
+    transform: translate(calc(-5px * var(--logo-side)), -11px);
+  }
+  82%,
+  90% {
+    transform: translate(0, -3px);
+  }
+}
+@keyframes logo-avatar-think-lids {
+  0%,
+  8%,
+  100% {
+    transform: scaleY(1);
+  }
+  24%,
+  40% {
+    transform: scaleY(0.8);
+  }
+  56%,
+  65% {
+    transform: scaleY(0.68);
+  }
+  82%,
+  90% {
+    transform: scaleY(0.9);
+  }
+}
+@keyframes logo-avatar-computer {
+  0%,
+  8%,
+  92%,
+  100% {
+    transform: translate(-10px, -3px);
+  }
+  18%,
+  34% {
+    transform: translate(10px, -3px);
+  }
+  48%,
+  76% {
+    transform: translate(-8px, 6px);
+  }
+}
+
+/* Cues illustrate a task; pointer/key positions are not live telemetry. */
+.logo-avatar-task {
+  fill: none;
+  stroke: var(--foreground);
+  stroke-width: var(--logo-task-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.logo-avatar-task-surface {
+  fill: var(--background);
+}
+.logo-avatar-pointer-fill {
+  fill: var(--foreground);
+  stroke: none;
+}
+.logo-avatar-key-left,
+.logo-avatar-key-right {
+  opacity: 0.7;
+}
+.logo-avatar-selection {
+  opacity: 0;
+}
+.saygoru-logo-avatar[data-compact="true"] .logo-avatar-task-detail {
+  display: none;
+}
+.saygoru-logo-avatar[data-small="true"] .logo-avatar-task {
+  display: none;
+}
+.saygoru-logo-avatar[data-motion="true"]
+  .logo-avatar-layer:where([data-activity="reading"])
+  .logo-avatar-eye-lid {
+  animation-name: logo-avatar-read-lids;
+}
+.saygoru-logo-avatar[data-motion="true"] .logo-avatar-page-cursor {
+  animation-name: logo-avatar-page-line;
+}
+.saygoru-logo-avatar[data-motion="true"] .logo-avatar-key-left {
+  animation-name: logo-avatar-type-left;
+}
+.saygoru-logo-avatar[data-motion="true"] .logo-avatar-key-right {
+  animation-name: logo-avatar-type-right;
+}
+.saygoru-logo-avatar[data-motion="true"] .logo-avatar-pointer {
+  animation-name: logo-avatar-pointer;
+}
+.saygoru-logo-avatar[data-motion="true"] .logo-avatar-selection {
+  animation-name: logo-avatar-select;
+}
+.saygoru-logo-avatar[data-motion="true"]
+  .logo-avatar-layer:where([data-activity="thinking"])
+  .logo-avatar-eye-lid {
+  animation-name: logo-avatar-think-lids;
+}
+@keyframes logo-avatar-read-lids {
+  0%,
+  88%,
+  98%,
+  100% {
+    transform: scaleY(0.76);
+  }
+  92%,
+  94% {
+    transform: scaleY(0.06);
+  }
+}
+@keyframes logo-avatar-page-line {
+  0%,
+  6%,
+  96%,
+  100% {
+    transform: translate(0, 0);
+  }
+  24%,
+  28% {
+    transform: translate(37px, 0);
+  }
+  34%,
+  38% {
+    transform: translate(0, 3px);
+  }
+  54%,
+  58% {
+    transform: translate(37px, 3px);
+  }
+  64%,
+  68% {
+    transform: translate(0, 6px);
+  }
+  84%,
+  88% {
+    transform: translate(37px, 6px);
+  }
+}
+@keyframes logo-avatar-type-left {
+  0%,
+  10%,
+  26%,
+  100% {
+    opacity: 0.7;
+    transform: translateY(0);
+  }
+  18% {
+    opacity: 1;
+    transform: translateY(1px);
+  }
+}
+@keyframes logo-avatar-type-right {
+  0%,
+  56%,
+  74%,
+  100% {
+    opacity: 0.7;
+    transform: translateY(0);
+  }
+  64% {
+    opacity: 1;
+    transform: translateY(1px);
+  }
+}
+@keyframes logo-avatar-pointer {
+  0%,
+  8%,
+  92%,
+  100% {
+    transform: translate(0, 0);
+  }
+  18%,
+  34% {
+    transform: translate(18px, 0);
+  }
+  48%,
+  76% {
+    transform: translate(7px, 2px);
+  }
+}
+@keyframes logo-avatar-select {
+  0%,
+  50%,
+  84%,
+  100% {
+    opacity: 0;
+  }
+  56%,
+  76% {
+    opacity: 0.85;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .saygoru-logo-avatar[data-motion][data-activity] .logo-avatar-body,
+  .saygoru-logo-avatar[data-motion][data-activity] .logo-avatar-eye,
+  .saygoru-logo-avatar[data-motion][data-activity] .logo-avatar-scan,
+  .saygoru-logo-avatar[data-motion][data-activity] .logo-avatar-action,
+  .saygoru-logo-avatar[data-motion][data-activity] .logo-avatar-eye-lid {
+    animation: none;
+  }
+  .saygoru-logo-avatar[data-motion][data-activity] .logo-avatar-gaze,
+  .saygoru-logo-avatar[data-motion][data-activity] .logo-avatar-eye-lid {
+    transition: none;
+  }
+}
+
+/* Native fades temporarily overlap continuing poses; their clocks do not restart. */
+.logo-avatar-layer[data-entering="true"] {
+  animation: logo-avatar-layer-in 180ms ease-in-out both;
+}
+.logo-avatar-layer[data-outgoing="true"] {
+  animation: logo-avatar-layer-out 180ms ease-in-out both;
+}
+@keyframes logo-avatar-layer-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes logo-avatar-layer-out {
+  from {
+    opacity: var(--logo-exit-from);
+  }
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .saygoru-logo-avatar[data-motion] .logo-avatar-layer {
+    animation: none;
+  }
+}
+
+/* ── Squishy fluff ──────────────────────────────────────────────────────────
+ * The coat and eyes squash and stretch about the creature's base like a soft
+ * fur ball, on the same per-bot activity clock as the gaze. Task cues sit
+ * outside this group so a keyboard or book never wobbles with the body. */
+.logo-avatar-squish,
+.logo-avatar-wake {
+  transform-origin: 50px 91px;
+}
+.saygoru-logo-avatar[data-motion="true"] .logo-avatar-squish {
+  animation-duration: var(--logo-move-duration);
+  animation-delay: var(--logo-move-delay);
+  animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1);
+  animation-iteration-count: infinite;
+}
+.saygoru-logo-avatar[data-motion="true"]
+  .logo-avatar-layer:where([data-activity="idle"])
+  .logo-avatar-squish {
+  animation-name: logo-avatar-squish-idle;
+}
+.saygoru-logo-avatar[data-motion="true"]
+  .logo-avatar-layer:where(
+    [data-activity="working"],
+    [data-activity="reading"],
+    [data-activity="computer"]
+  )
+  .logo-avatar-squish {
+  animation-name: logo-avatar-squish-busy;
+}
+.saygoru-logo-avatar[data-motion="true"]
+  .logo-avatar-layer:where([data-activity="writing"])
+  .logo-avatar-squish {
+  animation-name: logo-avatar-squish-type;
+}
+.saygoru-logo-avatar[data-motion="true"]
+  .logo-avatar-layer:where([data-activity="thinking"])
+  .logo-avatar-squish {
+  animation-name: logo-avatar-squish-ponder;
+}
+.saygoru-logo-avatar[data-motion="true"]
+  .logo-avatar-layer:where([data-activity="waiting"])
+  .logo-avatar-squish {
+  animation-name: logo-avatar-squish-beckon;
+}
+.logo-avatar-layer:where([data-activity="error"]) .logo-avatar-squish {
+  transform: scale(1.04, 0.94);
+}
+.saygoru-logo-avatar[data-motion="true"]
+  .logo-avatar-layer:where([data-activity="error"])
+  .logo-avatar-squish {
+  animation-name: logo-avatar-squish-droop;
+}
+
+/* 24 s idle loop: six slow breaths, one happy hop, one jelly wiggle. */
+@keyframes logo-avatar-squish-idle {
+  0%,
+  16.67%,
+  33.33%,
+  47%,
+  62%,
+  66.67%,
+  80%,
+  91%,
+  100% {
+    transform: translate(0, 0) rotate(0deg) scale(1, 1);
+  }
+  8.33%,
+  25%,
+  41.67%,
+  73%,
+  95.5% {
+    transform: translate(0, 0) rotate(0deg) scale(0.985, 1.025);
+  }
+  49% {
+    transform: translate(0, 0) rotate(0deg) scale(1.07, 0.92);
+  }
+  51.5% {
+    transform: translate(0, -5px) rotate(0deg) scale(0.94, 1.08);
+  }
+  53.5% {
+    transform: translate(0, -6px) rotate(0deg) scale(0.98, 1.03);
+  }
+  56% {
+    transform: translate(0, 0) rotate(0deg) scale(1.07, 0.93);
+  }
+  58% {
+    transform: translate(0, 0) rotate(0deg) scale(0.97, 1.03);
+  }
+  60% {
+    transform: translate(0, 0) rotate(0deg) scale(1.01, 0.99);
+  }
+  82% {
+    transform: translate(0, 0) rotate(calc(-3deg * var(--logo-side))) scale(1.02, 0.98);
+  }
+  84% {
+    transform: translate(0, 0) rotate(calc(3deg * var(--logo-side))) scale(0.99, 1.01);
+  }
+  86% {
+    transform: translate(0, 0) rotate(calc(-2deg * var(--logo-side))) scale(1.01, 0.99);
+  }
+  88% {
+    transform: translate(0, 0) rotate(calc(1deg * var(--logo-side))) scale(1, 1);
+  }
+}
+@keyframes logo-avatar-squish-busy {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg) scale(1, 1);
+  }
+  50% {
+    transform: translate(0, 0) rotate(0deg) scale(0.988, 1.02);
+  }
+}
+@keyframes logo-avatar-squish-type {
+  0%,
+  10%,
+  26%,
+  56%,
+  74%,
+  100% {
+    transform: scale(1, 1);
+  }
+  18%,
+  64% {
+    transform: scale(1.018, 0.982);
+  }
+}
+@keyframes logo-avatar-squish-ponder {
+  0%,
+  100% {
+    transform: rotate(0deg) scale(1, 1);
+  }
+  30%,
+  42% {
+    transform: rotate(calc(-4deg * var(--logo-side))) scale(0.99, 1.02);
+  }
+  70%,
+  80% {
+    transform: rotate(calc(2.5deg * var(--logo-side))) scale(1.01, 0.99);
+  }
+}
+/* Needs the user: a little double hop for attention. */
+@keyframes logo-avatar-squish-beckon {
+  0%,
+  58%,
+  92%,
+  100% {
+    transform: translate(0, 0) scale(1, 1);
+  }
+  30% {
+    transform: translate(0, 0) scale(0.99, 1.02);
+  }
+  63% {
+    transform: translate(0, 0) scale(1.07, 0.92);
+  }
+  68% {
+    transform: translate(0, -5px) scale(0.95, 1.07);
+  }
+  73% {
+    transform: translate(0, 0) scale(1.06, 0.94);
+  }
+  78% {
+    transform: translate(0, -3px) scale(0.97, 1.04);
+  }
+  83% {
+    transform: translate(0, 0) scale(1.04, 0.96);
+  }
+  88% {
+    transform: translate(0, 0) scale(0.99, 1.01);
+  }
+}
+@keyframes logo-avatar-squish-droop {
+  0%,
+  100% {
+    transform: scale(1.04, 0.94);
+  }
+  50% {
+    transform: scale(1.03, 0.955);
+  }
+}
+
+/* ── Dozing ───────────────────────────────────────────────────────────────
+ * Long-idle creatures close their eyes, sink a little and breathe deeply. */
+.logo-avatar-sleep-lids {
+  transform-origin: 50px 40px;
+  transition:
+    transform 900ms cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 900ms ease-in;
+}
+.logo-avatar-sleep-eyes {
+  fill: none;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  opacity: 0;
+  transition: opacity 500ms ease-in 500ms;
+}
+.saygoru-logo-avatar[data-sleeping="true"] .logo-avatar-sleep-lids {
+  transform: scaleY(0.06);
+  opacity: 0;
+}
+.saygoru-logo-avatar[data-sleeping="true"] .logo-avatar-sleep-eyes {
+  opacity: 1;
+}
+.saygoru-logo-avatar[data-sleeping="true"] .logo-avatar-squish {
+  transform: translate(0, 1.5px) scale(1.035, 0.955);
+}
+.saygoru-logo-avatar[data-sleeping="true"][data-motion="true"] .logo-avatar-squish {
+  animation: logo-avatar-snooze 5200ms cubic-bezier(0.45, 0, 0.55, 1) var(--logo-sleep-delay)
+    infinite;
+}
+.saygoru-logo-avatar[data-sleeping="true"][data-motion] .logo-avatar-scan,
+.saygoru-logo-avatar[data-sleeping="true"][data-motion] .logo-avatar-eye {
+  animation: none;
+}
+@keyframes logo-avatar-snooze {
+  0%,
+  100% {
+    transform: translate(0, 1.5px) rotate(0deg) scale(1.035, 0.955);
+  }
+  45% {
+    transform: translate(0, 1.5px) rotate(0deg) scale(1.005, 0.99);
+  }
+}
+
+.logo-avatar-z {
+  fill: none;
+  stroke: var(--foreground);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.55;
+}
+.logo-avatar-z-0 {
+  opacity: 0.35;
+}
+.logo-avatar-z-2 {
+  opacity: 0.7;
+}
+.saygoru-logo-avatar[data-small="true"] .logo-avatar-snore,
+.saygoru-logo-avatar[data-compact="true"] .logo-avatar-z-0 {
+  display: none;
+}
+.saygoru-logo-avatar[data-motion="true"] .logo-avatar-z {
+  opacity: 0;
+  animation: logo-avatar-z-drift 3600ms ease-out var(--logo-sleep-delay) infinite;
+}
+.saygoru-logo-avatar[data-motion="true"] .logo-avatar-z-1 {
+  animation-delay: calc(var(--logo-sleep-delay) - 1200ms);
+}
+.saygoru-logo-avatar[data-motion="true"] .logo-avatar-z-2 {
+  animation-delay: calc(var(--logo-sleep-delay) - 2400ms);
+}
+@keyframes logo-avatar-z-drift {
+  0% {
+    opacity: 0;
+    transform: translate(-4px, 6px) scale(0.6) rotate(-10deg);
+  }
+  20% {
+    opacity: 0.75;
+  }
+  70% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(3px, -5px) scale(1.1) rotate(8deg);
+  }
+}
+
+/* ── Waking up ────────────────────────────────────────────────────────────
+ * One shot when a dozing creature gets work: a deep squash, a big stretch with
+ * a sway, sleepy eye flutters, then a hop and a happy landing. Task cues wait
+ * until it is properly up. */
+.saygoru-logo-avatar[data-waking="true"] .logo-avatar-wake {
+  animation: logo-avatar-wake-body 1700ms cubic-bezier(0.45, 0, 0.25, 1) both;
+}
+.saygoru-logo-avatar[data-waking="true"] .logo-avatar-sleep-lids {
+  transition: none;
+  animation: logo-avatar-wake-lids 1700ms ease-in-out both;
+}
+.saygoru-logo-avatar[data-waking="true"] .logo-avatar-sleep-eyes {
+  transition: none;
+  animation: logo-avatar-wake-closed 1700ms ease-in-out both;
+}
+.saygoru-logo-avatar[data-waking="true"] .logo-avatar-task {
+  animation: logo-avatar-wake-task 1700ms ease-out both;
+}
+@keyframes logo-avatar-wake-body {
+  0% {
+    transform: translate(0, 1.5px) rotate(0deg) scale(1.035, 0.955);
+  }
+  12% {
+    transform: translate(0, 2px) rotate(0deg) scale(1.07, 0.92);
+  }
+  30% {
+    transform: translate(0, -1px) rotate(0deg) scale(0.9, 1.13);
+  }
+  40% {
+    transform: translate(0, -1px) rotate(calc(-5deg * var(--logo-side))) scale(0.93, 1.09);
+  }
+  50% {
+    transform: translate(0, -1px) rotate(calc(4deg * var(--logo-side))) scale(0.95, 1.06);
+  }
+  60% {
+    transform: translate(0, 0) rotate(0deg) scale(1.09, 0.9);
+  }
+  71% {
+    transform: translate(0, -7px) rotate(0deg) scale(0.94, 1.08);
+  }
+  83% {
+    transform: translate(0, 0) rotate(0deg) scale(1.08, 0.92);
+  }
+  91% {
+    transform: translate(0, 0) rotate(0deg) scale(0.97, 1.03);
+  }
+  100% {
+    transform: translate(0, 0) rotate(0deg) scale(1, 1);
+  }
+}
+@keyframes logo-avatar-wake-lids {
+  0%,
+  26% {
+    transform: scaleY(0.06);
+    opacity: 0;
+  }
+  32% {
+    transform: scaleY(0.45);
+    opacity: 1;
+  }
+  37%,
+  44% {
+    transform: scaleY(0.08);
+    opacity: 1;
+  }
+  52% {
+    transform: scaleY(0.6);
+    opacity: 1;
+  }
+  56% {
+    transform: scaleY(0.1);
+    opacity: 1;
+  }
+  64% {
+    transform: scaleY(1.18);
+    opacity: 1;
+  }
+  72%,
+  100% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+@keyframes logo-avatar-wake-closed {
+  0%,
+  26% {
+    opacity: 1;
+  }
+  30%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes logo-avatar-wake-task {
+  0%,
+  80% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+.logo-avatar-sparkle {
+  fill: var(--logo-eye-light);
+  stroke: var(--foreground);
+  stroke-width: 0.8;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: logo-avatar-sparkle 1700ms ease-out both;
+}
+.logo-avatar-sparkle-1 {
+  animation-delay: 60ms;
+}
+.logo-avatar-sparkle-2 {
+  animation-delay: 140ms;
+}
+.saygoru-logo-avatar[data-small="true"] .logo-avatar-sparkles {
+  display: none;
+}
+@keyframes logo-avatar-sparkle {
+  0%,
+  62% {
+    opacity: 0;
+    transform: scale(0) rotate(0deg);
+  }
+  72% {
+    opacity: 1;
+    transform: scale(1.15) rotate(45deg);
+  }
+  86% {
+    opacity: 0.9;
+    transform: scale(0.9) rotate(70deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0) rotate(90deg);
+  }
+}
+
+.saygoru-logo-avatar[data-paused="true"][data-motion] .logo-avatar-squish,
+.saygoru-logo-avatar[data-paused="true"][data-motion] .logo-avatar-z {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .saygoru-logo-avatar[data-motion] .logo-avatar-squish,
+  .saygoru-logo-avatar[data-motion] .logo-avatar-z,
+  .saygoru-logo-avatar[data-motion] .logo-avatar-wake,
+  .saygoru-logo-avatar[data-motion] .logo-avatar-sparkle {
+    animation: none;
+  }
+  .saygoru-logo-avatar[data-motion] .logo-avatar-z {
+    opacity: 0.55;
+  }
+  .logo-avatar-sleep-lids,
+  .logo-avatar-sleep-eyes {
+    transition: none;
+  }
+}
+
+/* ── On a call ────────────────────────────────────────────────────────────
+ * Talking follows the real voice: `--logo-voice` (0 to 1) is written every frame from
+ * the audio's loudness, so the body stretches and bounces on each syllable, tips the
+ * other way on the next (`--logo-voice-tilt`), and a small mouth opens with the sound. */
+.logo-avatar-voice {
+  transform-origin: 50px 91px;
+  transform: translate(0, calc(var(--logo-voice, 0) * -3.5px))
+    rotate(calc(var(--logo-voice-tilt, 0) * var(--logo-voice, 0) * 3.5deg))
+    scale(calc(1 + var(--logo-voice, 0) * -0.05), calc(1 + var(--logo-voice, 0) * 0.09));
+}
+.logo-avatar-voice-eyes {
+  transform-origin: 50px 40px;
+  /* Eyes lift and squint a touch on loud syllables, like a smile in the voice. */
+  transform: translate(0, calc(var(--logo-voice, 0) * -1.6px))
+    scale(1, calc(1 - var(--logo-voice, 0) * 0.2));
+}
+.logo-avatar-mouth {
+  opacity: 0;
+  transform-origin: 50px 54.5px;
+  transform: scale(
+    calc(0.8 + var(--logo-voice, 0) * 0.35),
+    calc(0.14 + var(--logo-voice, 0) * 1.05)
+  );
+  transition: opacity 220ms ease;
+}
+.saygoru-logo-avatar[data-call="speaking"] .logo-avatar-mouth {
+  opacity: 0.92;
+}
+.saygoru-logo-avatar[data-compact="true"] .logo-avatar-mouth {
+  display: none;
+}
+
+/* Ringing: buzzes like a phone on a table, then a little hop. */
+.saygoru-logo-avatar[data-call="ringing"][data-motion="true"] .logo-avatar-voice {
+  animation: logo-avatar-ring 1600ms cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+@keyframes logo-avatar-ring {
+  0%,
+  46%,
+  100% {
+    transform: translate(0, 0) rotate(0deg) scale(1, 1);
+  }
+  4% {
+    transform: translate(0, 0) rotate(-6deg) scale(1, 1);
+  }
+  8% {
+    transform: translate(0, 0) rotate(6deg) scale(1, 1);
+  }
+  12% {
+    transform: translate(0, 0) rotate(-6deg) scale(1, 1);
+  }
+  16% {
+    transform: translate(0, 0) rotate(6deg) scale(1, 1);
+  }
+  20% {
+    transform: translate(0, 0) rotate(-4deg) scale(1, 1);
+  }
+  24% {
+    transform: translate(0, 0) rotate(3deg) scale(1, 1);
+  }
+  28% {
+    transform: translate(0, 0) rotate(0deg) scale(1.06, 0.93);
+  }
+  35% {
+    transform: translate(0, -6px) rotate(0deg) scale(0.95, 1.07);
+  }
+  42% {
+    transform: translate(0, 0) rotate(0deg) scale(1.05, 0.95);
+  }
+}
+
+/* The caller is talking: nods along and looks at them, like someone listening. */
+.saygoru-logo-avatar[data-call="hearing"][data-motion="true"] .logo-avatar-voice {
+  animation: logo-avatar-nod 1300ms cubic-bezier(0.45, 0, 0.25, 1) var(--logo-sleep-delay) infinite;
+}
+.saygoru-logo-avatar[data-call="hearing"] .logo-avatar-voice-eyes {
+  transform: translate(0, 1.5px) scale(1.04, 1.06);
+  transition: transform 260ms ease;
+}
+@keyframes logo-avatar-nod {
+  0%,
+  55%,
+  100% {
+    transform: translate(0, 0) rotate(0deg) scale(1, 1);
+  }
+  18% {
+    transform: translate(0, 1.8px) rotate(calc(1.5deg * var(--logo-side))) scale(1.025, 0.97);
+  }
+  34% {
+    transform: translate(0, -0.6px) rotate(0deg) scale(0.99, 1.012);
+  }
+}
+
+/* Waiting for the caller with nothing to say: attentive, eyes a little wider. */
+.saygoru-logo-avatar[data-call="listening"] .logo-avatar-voice-eyes {
+  transform: scale(1.03, 1.05);
+  transition: transform 260ms ease;
+}
+
+/* Picked up: squash, hop, land. Plays once, with the sparkles. */
+.saygoru-logo-avatar[data-answering="true"] .logo-avatar-wake {
+  animation: logo-avatar-answer 950ms cubic-bezier(0.45, 0, 0.25, 1) both;
+}
+@keyframes logo-avatar-answer {
+  0% {
+    transform: translate(0, 0) scale(1, 1);
+  }
+  18% {
+    transform: translate(0, 0) scale(1.1, 0.88);
+  }
+  42% {
+    transform: translate(0, -9px) scale(0.92, 1.1);
+  }
+  62% {
+    transform: translate(0, 0) scale(1.08, 0.92);
+  }
+  78% {
+    transform: translate(0, -2px) scale(0.98, 1.03);
+  }
+  100% {
+    transform: translate(0, 0) scale(1, 1);
+  }
+}
+
+.saygoru-logo-avatar[data-paused="true"][data-motion] .logo-avatar-voice {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .saygoru-logo-avatar[data-motion] .logo-avatar-voice,
+  .saygoru-logo-avatar[data-motion] .logo-avatar-wake {
+    animation: none;
+  }
+}
+
+/* ── Idle quirks ──────────────────────────────────────────────────────────
+ * Random little moves an idle creature makes on its own (logo-avatar-quirks.ts sets
+ * `data-quirk` for one play). `--logo-quirk-dir` mirrors the ones that lean or look. */
+.logo-avatar-quirk {
+  transform-origin: 50px 91px;
+}
+.logo-avatar-quirk-eyes {
+  transform-origin: 50px 40px;
+}
+.logo-avatar-look {
+  transform: translate(var(--logo-look-x, 0px), var(--logo-look-y, 0px));
+  transition: transform 320ms cubic-bezier(0.25, 0.9, 0.3, 1);
+}
+.saygoru-logo-avatar[data-quirk] .logo-avatar-quirk,
+.saygoru-logo-avatar[data-quirk] .logo-avatar-quirk-eyes,
+.saygoru-logo-avatar[data-quirk] .logo-avatar-eye-lid {
+  animation-fill-mode: both;
+  animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1);
+  animation-iteration-count: 1;
+}
+.saygoru-logo-avatar[data-quirk] .logo-avatar-eye-lid {
+  animation-delay: 0ms;
+}
+
+/* Body */
+.saygoru-logo-avatar[data-quirk="hop"] .logo-avatar-quirk {
+  animation: lq-hop 900ms both;
+}
+.saygoru-logo-avatar[data-quirk="double-hop"] .logo-avatar-quirk {
+  animation: lq-double-hop 1400ms both;
+}
+.saygoru-logo-avatar[data-quirk="wiggle"] .logo-avatar-quirk {
+  animation: lq-wiggle 1100ms both;
+}
+.saygoru-logo-avatar[data-quirk="shake"] .logo-avatar-quirk {
+  animation: lq-shake 1000ms both;
+}
+.saygoru-logo-avatar[data-quirk="stretch"] .logo-avatar-quirk {
+  animation: lq-stretch 1800ms both;
+}
+.saygoru-logo-avatar[data-quirk="lean-peek"] .logo-avatar-quirk {
+  animation: lq-lean 2200ms both;
+}
+.saygoru-logo-avatar[data-quirk="tiptoe"] .logo-avatar-quirk {
+  animation: lq-tiptoe 1600ms both;
+}
+.saygoru-logo-avatar[data-quirk="bounce"] .logo-avatar-quirk {
+  animation: lq-bounce 1600ms both;
+}
+.saygoru-logo-avatar[data-quirk="dance"] .logo-avatar-quirk {
+  animation: lq-dance 2600ms both;
+}
+.saygoru-logo-avatar[data-quirk="puff"] .logo-avatar-quirk {
+  animation: lq-puff 1200ms both;
+}
+.saygoru-logo-avatar[data-quirk="shy"] .logo-avatar-quirk {
+  animation: lq-shy 1900ms both;
+}
+.saygoru-logo-avatar[data-quirk="sneeze"] .logo-avatar-quirk {
+  animation: lq-sneeze 1500ms both;
+}
+.saygoru-logo-avatar[data-quirk="surprised"] .logo-avatar-quirk {
+  animation: lq-surprised 1200ms both;
+}
+.saygoru-logo-avatar[data-quirk="giggle"] .logo-avatar-quirk {
+  animation: lq-giggle 1300ms both;
+}
+.saygoru-logo-avatar[data-quirk="love"] .logo-avatar-quirk {
+  animation: lq-love 1800ms both;
+}
+.saygoru-logo-avatar[data-quirk="curious"] .logo-avatar-quirk {
+  animation: lq-curious 2000ms both;
+}
+.saygoru-logo-avatar[data-quirk="nod-off"] .logo-avatar-quirk {
+  animation: lq-nod-off 2800ms both;
+}
+.saygoru-logo-avatar[data-quirk="spin"] .logo-avatar-quirk {
+  animation: lq-spin 1500ms both;
+}
+.saygoru-logo-avatar[data-quirk="noticed"] .logo-avatar-quirk {
+  animation: lq-noticed 900ms both;
+}
+.saygoru-logo-avatar[data-quirk="dream-twitch"] .logo-avatar-quirk {
+  animation: lq-dream-twitch 900ms both;
+}
+.saygoru-logo-avatar[data-quirk="roll-over"] .logo-avatar-quirk {
+  animation: lq-roll-over 2400ms both;
+}
+.saygoru-logo-avatar[data-quirk="dream-smile"] .logo-avatar-quirk {
+  animation: lq-dream-smile 2200ms both;
+}
+
+@keyframes lq-hop {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1, 1);
+  }
+  18% {
+    transform: translate(0, 0) scale(1.09, 0.9);
+  }
+  42% {
+    transform: translate(0, -7px) scale(0.93, 1.09);
+  }
+  62% {
+    transform: translate(0, 0) scale(1.08, 0.92);
+  }
+  80% {
+    transform: translate(0, 0) scale(0.97, 1.03);
+  }
+}
+@keyframes lq-double-hop {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1, 1);
+  }
+  10% {
+    transform: translate(0, 0) scale(1.08, 0.91);
+  }
+  25% {
+    transform: translate(0, -6px) scale(0.94, 1.08);
+  }
+  40% {
+    transform: translate(0, 0) scale(1.08, 0.92);
+  }
+  55% {
+    transform: translate(0, -8px) rotate(calc(4deg * var(--logo-quirk-dir, 1))) scale(0.93, 1.09);
+  }
+  72% {
+    transform: translate(0, 0) scale(1.09, 0.9);
+  }
+  86% {
+    transform: translate(0, 0) scale(0.97, 1.03);
+  }
+}
+@keyframes lq-wiggle {
+  0%,
+  100% {
+    transform: rotate(0deg) scale(1, 1);
+  }
+  15% {
+    transform: rotate(calc(-7deg * var(--logo-quirk-dir, 1))) scale(1.03, 0.97);
+  }
+  32% {
+    transform: rotate(calc(6deg * var(--logo-quirk-dir, 1))) scale(0.98, 1.02);
+  }
+  50% {
+    transform: rotate(calc(-4deg * var(--logo-quirk-dir, 1))) scale(1.02, 0.98);
+  }
+  68% {
+    transform: rotate(calc(2.5deg * var(--logo-quirk-dir, 1))) scale(0.99, 1.01);
+  }
+  84% {
+    transform: rotate(calc(-1deg * var(--logo-quirk-dir, 1))) scale(1, 1);
+  }
+}
+/* A fluffy dry-off shake, like a puppy out of the bath. */
+@keyframes lq-shake {
+  0%,
+  100% {
+    transform: rotate(0deg) scale(1, 1);
+  }
+  8% {
+    transform: rotate(0deg) scale(1.05, 0.95);
+  }
+  16% {
+    transform: rotate(-9deg) scale(1.06, 0.95);
+  }
+  24% {
+    transform: rotate(9deg) scale(1.06, 0.95);
+  }
+  32% {
+    transform: rotate(-8deg) scale(1.05, 0.96);
+  }
+  40% {
+    transform: rotate(8deg) scale(1.05, 0.96);
+  }
+  48% {
+    transform: rotate(-6deg) scale(1.04, 0.97);
+  }
+  56% {
+    transform: rotate(5deg) scale(1.03, 0.98);
+  }
+  64% {
+    transform: rotate(-3deg) scale(1.02, 0.99);
+  }
+  76% {
+    transform: rotate(1deg) scale(0.98, 1.03);
+  }
+}
+@keyframes lq-stretch {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  25% {
+    transform: scale(1.06, 0.93);
+  }
+  50%,
+  62% {
+    transform: translate(0, -2px) scale(0.86, 1.16);
+  }
+  80% {
+    transform: scale(1.04, 0.96);
+  }
+  90% {
+    transform: scale(0.99, 1.01);
+  }
+}
+@keyframes lq-lean {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  25%,
+  70% {
+    transform: translate(calc(5px * var(--logo-quirk-dir, 1)), 0)
+      rotate(calc(12deg * var(--logo-quirk-dir, 1))) scale(0.97, 1.03);
+  }
+  85% {
+    transform: translate(calc(-1px * var(--logo-quirk-dir, 1)), 0)
+      rotate(calc(-3deg * var(--logo-quirk-dir, 1)));
+  }
+}
+@keyframes lq-tiptoe {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1, 1);
+  }
+  20% {
+    transform: translate(0, 0) scale(1.04, 0.96);
+  }
+  40%,
+  70% {
+    transform: translate(0, -4px) scale(0.94, 1.08);
+  }
+  50% {
+    transform: translate(calc(1px * var(--logo-quirk-dir, 1)), -4px) scale(0.94, 1.08);
+  }
+  60% {
+    transform: translate(calc(-1px * var(--logo-quirk-dir, 1)), -4px) scale(0.94, 1.08);
+  }
+  85% {
+    transform: translate(0, 0) scale(1.05, 0.95);
+  }
+}
+@keyframes lq-bounce {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1, 1);
+  }
+  10% {
+    transform: translate(0, -6px) scale(0.95, 1.06);
+  }
+  22% {
+    transform: translate(0, 0) scale(1.1, 0.88);
+  }
+  34% {
+    transform: translate(0, -4px) scale(0.96, 1.05);
+  }
+  46% {
+    transform: translate(0, 0) scale(1.07, 0.92);
+  }
+  58% {
+    transform: translate(0, -2px) scale(0.98, 1.02);
+  }
+  70% {
+    transform: translate(0, 0) scale(1.04, 0.96);
+  }
+  84% {
+    transform: translate(0, 0) scale(0.99, 1.01);
+  }
+}
+@keyframes lq-dance {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg) scale(1, 1);
+  }
+  12% {
+    transform: translate(-3px, -2px) rotate(-8deg) scale(0.97, 1.04);
+  }
+  25% {
+    transform: translate(0, 0) rotate(0deg) scale(1.05, 0.95);
+  }
+  37% {
+    transform: translate(3px, -2px) rotate(8deg) scale(0.97, 1.04);
+  }
+  50% {
+    transform: translate(0, 0) rotate(0deg) scale(1.05, 0.95);
+  }
+  62% {
+    transform: translate(-3px, -2px) rotate(-8deg) scale(0.97, 1.04);
+  }
+  75% {
+    transform: translate(0, 0) rotate(0deg) scale(1.05, 0.95);
+  }
+  87% {
+    transform: translate(3px, -3px) rotate(8deg) scale(0.96, 1.05);
+  }
+}
+@keyframes lq-puff {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  30%,
+  55% {
+    transform: scale(1.12, 1.1);
+  }
+  70% {
+    transform: scale(0.95, 0.97);
+  }
+  85% {
+    transform: scale(1.02, 1.01);
+  }
+}
+@keyframes lq-shy {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1, 1);
+  }
+  20%,
+  70% {
+    transform: translate(calc(-2px * var(--logo-quirk-dir, 1)), 2px)
+      rotate(calc(-5deg * var(--logo-quirk-dir, 1))) scale(1.05, 0.88);
+  }
+  85% {
+    transform: translate(0, 0) scale(0.98, 1.02);
+  }
+}
+@keyframes lq-sneeze {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg) scale(1, 1);
+  }
+  15% {
+    transform: translate(0, 0) rotate(calc(-5deg * var(--logo-quirk-dir, 1))) scale(0.96, 1.06);
+  }
+  35% {
+    transform: translate(0, -1px) rotate(calc(-9deg * var(--logo-quirk-dir, 1))) scale(0.92, 1.1);
+  }
+  42% {
+    transform: translate(calc(3px * var(--logo-quirk-dir, 1)), 0)
+      rotate(calc(10deg * var(--logo-quirk-dir, 1))) scale(1.12, 0.88);
+  }
+  55% {
+    transform: translate(0, 0) rotate(calc(-3deg * var(--logo-quirk-dir, 1))) scale(0.97, 1.03);
+  }
+  70% {
+    transform: translate(0, 0) rotate(calc(1deg * var(--logo-quirk-dir, 1))) scale(1.01, 0.99);
+  }
+}
+@keyframes lq-surprised {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1, 1);
+  }
+  12% {
+    transform: translate(0, -6px) scale(0.9, 1.12);
+  }
+  30%,
+  70% {
+    transform: translate(0, -1px) scale(0.96, 1.05);
+  }
+  85% {
+    transform: translate(0, 0) scale(1.03, 0.97);
+  }
+}
+@keyframes lq-giggle {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  10%,
+  30%,
+  50%,
+  70% {
+    transform: translate(0, -1.5px) rotate(-2deg) scale(1.02, 0.98);
+  }
+  20%,
+  40%,
+  60%,
+  80% {
+    transform: translate(0, 0) rotate(2deg) scale(0.99, 1.01);
+  }
+}
+@keyframes lq-love {
+  0%,
+  100% {
+    transform: scale(1, 1) rotate(0deg);
+  }
+  20% {
+    transform: scale(1.05, 0.95) rotate(calc(-4deg * var(--logo-quirk-dir, 1)));
+  }
+  40% {
+    transform: scale(0.97, 1.04) rotate(calc(4deg * var(--logo-quirk-dir, 1)));
+  }
+  60% {
+    transform: scale(1.04, 0.96) rotate(calc(-3deg * var(--logo-quirk-dir, 1)));
+  }
+  80% {
+    transform: scale(1, 1) rotate(calc(1deg * var(--logo-quirk-dir, 1)));
+  }
+}
+@keyframes lq-curious {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  20%,
+  75% {
+    transform: rotate(calc(14deg * var(--logo-quirk-dir, 1))) scale(0.98, 1.02);
+  }
+}
+@keyframes lq-nod-off {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg) scale(1, 1);
+  }
+  35% {
+    transform: translate(0, 2px) rotate(calc(6deg * var(--logo-quirk-dir, 1))) scale(1.04, 0.95);
+  }
+  60% {
+    transform: translate(0, 3px) rotate(calc(10deg * var(--logo-quirk-dir, 1))) scale(1.06, 0.93);
+  }
+  66% {
+    transform: translate(0, -4px) rotate(0deg) scale(0.92, 1.1);
+  }
+  76% {
+    transform: translate(0, 0) scale(1.05, 0.95);
+  }
+  88% {
+    transform: translate(0, 0) scale(0.98, 1.02);
+  }
+}
+@keyframes lq-spin {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg) scale(1, 1);
+  }
+  15% {
+    transform: translate(0, 0) rotate(0deg) scale(1.08, 0.92);
+  }
+  55% {
+    transform: translate(0, -8px) rotate(calc(360deg * var(--logo-quirk-dir, 1))) scale(0.94, 1.06);
+  }
+  75% {
+    transform: translate(0, 0) rotate(calc(360deg * var(--logo-quirk-dir, 1))) scale(1.08, 0.92);
+  }
+  90% {
+    transform: translate(0, 0) rotate(calc(360deg * var(--logo-quirk-dir, 1))) scale(0.98, 1.02);
+  }
+  99.9% {
+    transform: translate(0, 0) rotate(calc(360deg * var(--logo-quirk-dir, 1))) scale(1, 1);
+  }
+}
+@keyframes lq-noticed {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1, 1);
+  }
+  25% {
+    transform: translate(0, -3px) scale(0.95, 1.07);
+  }
+  55% {
+    transform: translate(0, 0) scale(1.05, 0.95);
+  }
+}
+@keyframes lq-dream-twitch {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1, 1);
+  }
+  20% {
+    transform: translate(0, -1px) scale(0.98, 1.02);
+  }
+  35% {
+    transform: translate(0, 0) scale(1.02, 0.98);
+  }
+  50% {
+    transform: translate(0, -0.5px) scale(0.99, 1.01);
+  }
+}
+@keyframes lq-roll-over {
+  0%,
+  100% {
+    transform: rotate(0deg) translate(0, 0);
+  }
+  40%,
+  70% {
+    transform: rotate(calc(9deg * var(--logo-quirk-dir, 1)))
+      translate(calc(2px * var(--logo-quirk-dir, 1)), 1px) scale(1.04, 0.96);
+  }
+}
+@keyframes lq-dream-smile {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  30%,
+  70% {
+    transform: scale(1.03, 0.98) rotate(calc(-2deg * var(--logo-quirk-dir, 1)));
+  }
+}
+
+/* Eyes */
+.saygoru-logo-avatar[data-quirk="look-around"] .logo-avatar-quirk-eyes {
+  animation: lq-look-around 2400ms both;
+}
+.saygoru-logo-avatar[data-quirk="lean-peek"] .logo-avatar-quirk-eyes {
+  animation: lq-peek-eyes 2200ms both;
+}
+.saygoru-logo-avatar[data-quirk="eye-roll"] .logo-avatar-quirk-eyes {
+  animation: lq-eye-roll 1400ms both;
+}
+.saygoru-logo-avatar[data-quirk="shy"] .logo-avatar-quirk-eyes {
+  animation: lq-shy-eyes 1900ms both;
+}
+.saygoru-logo-avatar[data-quirk="curious"] .logo-avatar-quirk-eyes {
+  animation: lq-curious-eyes 2000ms both;
+}
+.saygoru-logo-avatar[data-quirk="tiptoe"] .logo-avatar-quirk-eyes {
+  animation: lq-tiptoe-eyes 1600ms both;
+}
+.saygoru-logo-avatar[data-quirk="surprised"] .logo-avatar-quirk-eyes {
+  animation: lq-wide-eyes 1200ms both;
+}
+.saygoru-logo-avatar[data-quirk="noticed"] .logo-avatar-quirk-eyes {
+  animation: lq-wide-eyes 900ms both;
+}
+.saygoru-logo-avatar[data-quirk="double-blink"] .logo-avatar-eye-lid {
+  animation: lq-blink-twice 700ms both;
+}
+.saygoru-logo-avatar[data-quirk="wink"] .logo-avatar-eye-1 {
+  animation: lq-wink 800ms both;
+}
+.saygoru-logo-avatar[data-quirk="love"] .logo-avatar-eye-lid,
+.saygoru-logo-avatar[data-quirk="giggle"] .logo-avatar-eye-lid,
+.saygoru-logo-avatar[data-quirk="dance"] .logo-avatar-eye-lid {
+  animation: lq-happy-eyes var(--lq-happy-ms, 1800ms) both;
+}
+.saygoru-logo-avatar[data-quirk="giggle"] {
+  --lq-happy-ms: 1300ms;
+}
+.saygoru-logo-avatar[data-quirk="dance"] {
+  --lq-happy-ms: 2600ms;
+}
+.saygoru-logo-avatar[data-quirk="stretch"] .logo-avatar-eye-lid,
+.saygoru-logo-avatar[data-quirk="sneeze"] .logo-avatar-eye-lid {
+  animation: lq-squeeze-eyes var(--lq-squeeze-ms, 1800ms) both;
+}
+.saygoru-logo-avatar[data-quirk="sneeze"] {
+  --lq-squeeze-ms: 1500ms;
+}
+.saygoru-logo-avatar[data-quirk="nod-off"] .logo-avatar-eye-lid {
+  animation: lq-droopy-eyes 2800ms both;
+}
+.saygoru-logo-avatar[data-quirk="derp"] .logo-avatar-eye-0 {
+  animation: lq-derp-left 1000ms both;
+}
+.saygoru-logo-avatar[data-quirk="derp"] .logo-avatar-eye-1 {
+  animation: lq-derp-right 1000ms both;
+}
+
+@keyframes lq-look-around {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  15%,
+  35% {
+    transform: translate(calc(-5px * var(--logo-quirk-dir, 1)), 0);
+  }
+  50%,
+  68% {
+    transform: translate(calc(5px * var(--logo-quirk-dir, 1)), -1px);
+  }
+  80%,
+  88% {
+    transform: translate(0, -3px);
+  }
+}
+@keyframes lq-peek-eyes {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  25%,
+  70% {
+    transform: translate(calc(5px * var(--logo-quirk-dir, 1)), -1px);
+  }
+}
+@keyframes lq-eye-roll {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  20% {
+    transform: translate(-4px, -2px);
+  }
+  40% {
+    transform: translate(0, -4px);
+  }
+  60% {
+    transform: translate(4px, -2px);
+  }
+  80% {
+    transform: translate(0, 0);
+  }
+}
+@keyframes lq-shy-eyes {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  20%,
+  70% {
+    transform: translate(calc(-3px * var(--logo-quirk-dir, 1)), 3px) scale(1, 0.85);
+  }
+}
+@keyframes lq-curious-eyes {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  20%,
+  75% {
+    transform: translate(0, -1px) scale(1.12, 1.12);
+  }
+}
+@keyframes lq-tiptoe-eyes {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  40%,
+  70% {
+    transform: translate(0, -3px);
+  }
+  50% {
+    transform: translate(-3px, -3px);
+  }
+  60% {
+    transform: translate(3px, -3px);
+  }
+}
+@keyframes lq-wide-eyes {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  15%,
+  60% {
+    transform: scale(1.22, 1.22);
+  }
+}
+@keyframes lq-blink-twice {
+  0%,
+  30%,
+  60%,
+  100% {
+    transform: scaleY(1);
+  }
+  15%,
+  45% {
+    transform: scaleY(0.08);
+  }
+}
+@keyframes lq-wink {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  25%,
+  60% {
+    transform: scaleY(0.1);
+  }
+}
+/* ^^ eyes: squashed up into happy arcs. */
+@keyframes lq-happy-eyes {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  15%,
+  80% {
+    transform: translateY(-1px) scaleY(0.32);
+  }
+}
+@keyframes lq-squeeze-eyes {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  30%,
+  60% {
+    transform: scaleY(0.12);
+  }
+}
+@keyframes lq-droopy-eyes {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  30% {
+    transform: scaleY(0.5);
+  }
+  58% {
+    transform: scaleY(0.1);
+  }
+  66% {
+    transform: scaleY(1.2);
+  }
+  76% {
+    transform: scaleY(1);
+  }
+}
+@keyframes lq-derp-left {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  20%,
+  75% {
+    transform: translate(3px, 1px) scale(0.9);
+  }
+}
+@keyframes lq-derp-right {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  20%,
+  75% {
+    transform: translate(-3px, -1px) scale(1.1);
+  }
+}
+
+/* Pop-ups */
+.logo-avatar-prop {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+.logo-avatar-prop-heart {
+  fill: #ff6b8a;
+  stroke: var(--foreground);
+  stroke-width: 0.8;
+}
+.logo-avatar-prop-note,
+.logo-avatar-prop-question,
+.logo-avatar-prop-bang {
+  fill: var(--foreground);
+  stroke: var(--foreground);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.logo-avatar-prop-question,
+.logo-avatar-prop-bang {
+  fill: none;
+}
+.logo-avatar-prop-question circle,
+.logo-avatar-prop-bang circle {
+  fill: var(--foreground);
+  stroke: none;
+}
+.saygoru-logo-avatar[data-quirk="love"] .logo-avatar-prop-heart {
+  animation: lq-pop 1800ms ease-out both;
+}
+.saygoru-logo-avatar[data-quirk="dance"] .logo-avatar-prop-note {
+  animation: lq-float 2600ms ease-in-out both;
+}
+.saygoru-logo-avatar[data-quirk="curious"] .logo-avatar-prop-question {
+  animation: lq-pop 2000ms ease-out both;
+}
+.saygoru-logo-avatar[data-quirk="surprised"] .logo-avatar-prop-bang {
+  animation: lq-pop 1200ms ease-out both;
+}
+@keyframes lq-pop {
+  0%,
+  10% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.2);
+  }
+  25% {
+    opacity: 1;
+    transform: translateY(0) scale(1.15);
+  }
+  35%,
+  75% {
+    opacity: 1;
+    transform: translateY(-1px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.9);
+  }
+}
+@keyframes lq-float {
+  0% {
+    opacity: 0;
+    transform: translate(0, 6px) rotate(-10deg) scale(0.4);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(-2px, 0) rotate(8deg) scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(2px, -4px) rotate(-8deg) scale(1);
+  }
+  80% {
+    opacity: 0.8;
+    transform: translate(-1px, -8px) rotate(6deg) scale(0.95);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(0, -12px) rotate(0deg) scale(0.8);
+  }
+}
+.saygoru-logo-avatar[data-small="true"] .logo-avatar-quirk-props {
+  display: none;
+}
+.saygoru-logo-avatar[data-paused="true"] .logo-avatar-quirk,
+.saygoru-logo-avatar[data-paused="true"] .logo-avatar-quirk-eyes,
+.saygoru-logo-avatar[data-paused="true"] .logo-avatar-prop {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .saygoru-logo-avatar .logo-avatar-quirk,
+  .saygoru-logo-avatar .logo-avatar-quirk-eyes,
+  .saygoru-logo-avatar .logo-avatar-prop,
+  .saygoru-logo-avatar[data-quirk] .logo-avatar-eye-lid {
+    animation: none;
+  }
+  .logo-avatar-look {
+    transform: none;
+  }
+}
+
+/* ── Hatching ─────────────────────────────────────────────────────────────
+ * A new creature: a speckled egg wobbles, cracks, the top pops off and the fluff ball
+ * springs out with sparkles. Runs once, HATCH_MS (2800 ms) long. */
+.logo-avatar-hatch {
+  transform-origin: 50px 91px;
+}
+.logo-avatar-egg {
+  transform-origin: 50px 90px;
+}
+.logo-avatar-egg path:not(.logo-avatar-egg-crack) {
+  fill: #f7efe0;
+  /* A hairline in the egg's own colour hides the seam between the halves. */
+  stroke: #f7efe0;
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+}
+.logo-avatar-egg-outline {
+  fill: none;
+  stroke: rgb(0 0 0 / 0.18);
+  stroke-width: 1.2;
+}
+.saygoru-logo-avatar[data-hatching="true"] .logo-avatar-egg-outline {
+  animation: lh-outline 2800ms linear both;
+}
+@keyframes lh-outline {
+  0%,
+  51% {
+    opacity: 1;
+  }
+  54%,
+  100% {
+    opacity: 0;
+  }
+}
+.logo-avatar-egg circle {
+  opacity: 0.55;
+}
+.logo-avatar-egg-top,
+.logo-avatar-egg-bottom {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+.logo-avatar-egg-crack {
+  fill: none;
+  stroke: #5b4a3a;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  stroke-dasharray: 80;
+  stroke-dashoffset: 80;
+}
+.saygoru-logo-avatar[data-hatching="true"] .logo-avatar-hatch {
+  animation: lh-creature 2800ms cubic-bezier(0.3, 0, 0.2, 1) both;
+}
+.saygoru-logo-avatar[data-hatching="true"] .logo-avatar-egg {
+  animation: lh-egg 2800ms ease-in-out both;
+}
+.saygoru-logo-avatar[data-hatching="true"] .logo-avatar-egg-top {
+  animation: lh-egg-top 2800ms cubic-bezier(0.3, 0, 0.3, 1) both;
+}
+.saygoru-logo-avatar[data-hatching="true"] .logo-avatar-egg-bottom {
+  animation: lh-egg-bottom 2800ms ease-in both;
+}
+.saygoru-logo-avatar[data-hatching="true"] .logo-avatar-egg-crack {
+  animation: lh-crack 2800ms linear both;
+}
+.saygoru-logo-avatar[data-hatching="true"] .logo-avatar-sparkle {
+  animation-duration: 2800ms;
+  animation-delay: 380ms;
+}
+.saygoru-logo-avatar[data-hatching="true"] .logo-avatar-sleep-lids {
+  animation: lh-blink-awake 2800ms ease-in-out both;
+}
+@keyframes lh-creature {
+  0%,
+  50% {
+    opacity: 0;
+    transform: translate(0, 14px) scale(0.35, 0.3);
+  }
+  56% {
+    opacity: 1;
+    transform: translate(0, 2px) scale(0.9, 0.7);
+  }
+  64% {
+    opacity: 1;
+    transform: translate(0, -9px) scale(0.88, 1.16);
+  }
+  72% {
+    transform: translate(0, 0) scale(1.12, 0.88);
+  }
+  79% {
+    transform: translate(0, -4px) scale(0.95, 1.06);
+  }
+  86% {
+    transform: translate(0, 0) scale(1.05, 0.95);
+  }
+  93% {
+    transform: translate(0, 0) rotate(calc(-3deg * var(--logo-side))) scale(0.99, 1.01);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg) scale(1, 1);
+  }
+}
+@keyframes lh-egg {
+  0%,
+  8% {
+    transform: rotate(0deg);
+  }
+  14% {
+    transform: rotate(-9deg);
+  }
+  20% {
+    transform: rotate(8deg);
+  }
+  25% {
+    transform: rotate(0deg);
+  }
+  32% {
+    transform: rotate(-6deg) scale(1.02, 0.98);
+  }
+  36% {
+    transform: rotate(6deg) scale(0.98, 1.02);
+  }
+  40% {
+    transform: rotate(-4deg);
+  }
+  44%,
+  50% {
+    transform: rotate(0deg) scale(1.04, 0.96);
+  }
+  53%,
+  100% {
+    transform: rotate(0deg) scale(1, 1);
+  }
+}
+@keyframes lh-crack {
+  0%,
+  30% {
+    stroke-dashoffset: 80;
+    opacity: 1;
+  }
+  46% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  53%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+@keyframes lh-egg-top {
+  0%,
+  52% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg);
+  }
+  60% {
+    opacity: 1;
+    transform: translate(-8px, -18px) rotate(-28deg);
+  }
+  72% {
+    opacity: 0.9;
+    transform: translate(-20px, -10px) rotate(-70deg);
+  }
+  82%,
+  100% {
+    opacity: 0;
+    transform: translate(-26px, 14px) rotate(-110deg);
+  }
+}
+@keyframes lh-egg-bottom {
+  0%,
+  74% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+  90%,
+  100% {
+    opacity: 0;
+    transform: translate(0, 10px) scale(0.9, 0.6);
+  }
+}
+/* Eyes open for the first time just after it pops out. */
+@keyframes lh-blink-awake {
+  0%,
+  60% {
+    transform: scaleY(0.1);
+  }
+  66% {
+    transform: scaleY(1.15);
+  }
+  70% {
+    transform: scaleY(0.1);
+  }
+  76%,
+  100% {
+    transform: scaleY(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .saygoru-logo-avatar[data-hatching="true"] .logo-avatar-egg {
+    display: none;
+  }
+  .saygoru-logo-avatar[data-hatching="true"] .logo-avatar-hatch,
+  .saygoru-logo-avatar[data-hatching="true"] .logo-avatar-sleep-lids {
+    animation: none;
+  }
+}
+
+/* ── Bond ─────────────────────────────────────────────────────────────────
+ * Small touches a creature grows as you get closer (see bondLevel). */
+.logo-avatar-cheek {
+  fill: #ff7d9c;
+  opacity: 0.42;
+  filter: blur(0.6px);
+}
+.logo-avatar-tuft {
+  fill: none;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+.logo-avatar-flower circle {
+  fill: #ffe3ec;
+  stroke: rgb(0 0 0 / 0.15);
+  stroke-width: 0.4;
+}
+.logo-avatar-flower .logo-avatar-flower-heart {
+  fill: #ffc93c;
+}
+.logo-avatar-twinkle {
+  fill: var(--logo-eye-light);
+  opacity: 0.85;
+}
+.saygoru-logo-avatar[data-compact="true"] .logo-avatar-tuft {
+  stroke-width: 3.4;
+}
+.saygoru-logo-avatar[data-sleeping="true"] .logo-avatar-cheek {
+  opacity: 0.6;
+}

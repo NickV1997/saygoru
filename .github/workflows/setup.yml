@@ -1,0 +1,39 @@
+name: Setup
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --global pnpm@9.15.0
+      - run: |
+          bash -n install.sh
+          bash -n scripts/install-service.sh
+          ./install.sh --team-computer --check
+          node --test scripts/*.test.mjs
+      - run: pnpm install --frozen-lockfile
+      - if: runner.os == 'Linux'
+        run: pnpm audit --audit-level high
+      - run: node scripts/setup-env.mjs
+      - run: pnpm db:generate
+      - run: pnpm --filter @saygoru/api --filter @saygoru/worker --filter @saygoru/web --filter @saygoru/desktop build
+      - if: runner.os == 'macOS'
+        run: bash apps/desktop/scripts/install-app.sh
+      - run: pnpm exec vitest run apps/web/src/vite-config.test.ts packages/auth/src apps/desktop/src/setup-config.test.ts infra/sandboxes/supervisor/src/computer-spec.test.ts packages/testkit/src/backup-scripts.test.ts packages/adapters/src/pi-runtime apps/api/src/realtime-call.test.ts apps/worker/src/health.test.ts
+      - if: runner.os == 'Linux'
+        run: |
+          ./install.sh --check
+          pnpm db:up
+          pnpm db:migrate

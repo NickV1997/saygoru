@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Saygoru Browser
+Comment=Chromium with Saygoru container flags and profile isolation
+Exec=/usr/local/bin/saygoru-browser %U
+Terminal=false
+Categories=Network;WebBrowser;
+MimeType=x-scheme-handler/http;x-scheme-handler/https;text/html;
+StartupNotify=false

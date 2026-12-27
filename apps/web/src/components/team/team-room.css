@@ -1,0 +1,267 @@
+/* The meeting lobby: a header, a toolbar, a grid of agent cards, and a footer that stays in reach. */
+.lobby {
+  --lobby-tone-door: #e8962e;
+  --lobby-tone-work: #4f8fe8;
+  --lobby-tone-free: #3fae7c;
+  --lobby-tone-nap: #8c82d6;
+  --lobby-tone-trouble: #e0524a;
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow-y: auto;
+  padding-top: max(18px, env(safe-area-inset-top, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  background: var(--background);
+  color: var(--foreground);
+  animation: lobby-in 220ms ease-out both;
+}
+.lobby > * {
+  width: 100%;
+  max-width: 980px;
+  margin-inline: auto;
+}
+.lobby-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.lobby-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  min-width: 0;
+}
+.lobby-badge {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: color-mix(in oklab, var(--primary) 18%, transparent);
+  color: var(--primary);
+}
+.lobby-badge svg {
+  width: 22px;
+  height: 22px;
+}
+.lobby-heading h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.lobby-heading p {
+  max-width: 60ch;
+  margin: 4px 0 0;
+  color: var(--muted-foreground);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+.lobby-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--muted-foreground);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+.lobby-link {
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--primary);
+  font-weight: 600;
+  cursor: pointer;
+}
+.lobby-link:focus-visible {
+  outline: 2px solid var(--primary);
+}
+.lobby-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+  gap: 10px;
+  min-width: 0;
+  margin-block: 0;
+  padding: 0;
+  border: 0;
+}
+.lobby-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 18px 10px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: 18px;
+  background: var(--card);
+  color: var(--card-foreground);
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    background 150ms ease,
+    transform 150ms ease,
+    opacity 150ms ease;
+}
+.lobby-card:hover {
+  transform: translateY(-2px);
+}
+.lobby-card:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.lobby-card[aria-pressed="true"] {
+  border-color: var(--primary);
+  background: color-mix(in oklab, var(--primary) 7%, var(--card));
+}
+.lobby-card[aria-pressed="false"] {
+  opacity: 0.62;
+}
+.lobby-card:disabled {
+  cursor: not-allowed;
+}
+.lobby-check {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid var(--border);
+  border-radius: 50%;
+  color: var(--primary-foreground);
+}
+.lobby-card[aria-pressed="true"] .lobby-check {
+  border-color: var(--primary);
+  background: var(--primary);
+}
+.lobby-check svg {
+  width: 13px;
+  height: 13px;
+}
+.lobby-name {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lobby-status {
+  --tone: var(--lobby-tone-free);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+}
+.lobby-status::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--tone);
+}
+.lobby-status[data-mood="needs-you"],
+.lobby-status[data-mood="news"] {
+  --tone: var(--lobby-tone-door);
+}
+.lobby-status[data-mood="working"] {
+  --tone: var(--lobby-tone-work);
+}
+.lobby-status[data-mood="trouble"] {
+  --tone: var(--lobby-tone-trouble);
+}
+.lobby-status[data-mood="napping"] {
+  --tone: var(--lobby-tone-nap);
+}
+.lobby-empty {
+  color: var(--muted-foreground);
+}
+.lobby-footer {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-top: auto;
+  padding-block: 14px max(14px, env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--border);
+  background: var(--background);
+}
+.lobby-faces {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.lobby-face {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-left: -8px;
+  border: 2px solid var(--background);
+  border-radius: 50%;
+  background: var(--muted);
+}
+.lobby-face:first-child {
+  margin-left: 0;
+}
+.lobby-problem {
+  flex-basis: 100%;
+  order: -1;
+  margin: 0;
+  color: var(--destructive);
+  font-size: 0.85rem;
+}
+.lobby-start {
+  gap: 8px;
+  min-width: 180px;
+  height: 44px;
+  border-radius: 999px;
+  font-size: 0.95rem;
+}
+@keyframes lobby-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (max-width: 560px) {
+  .lobby-heading h1 {
+    font-size: 1.25rem;
+  }
+  .lobby-badge {
+    display: none;
+  }
+  .lobby-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .lobby-card {
+    padding: 14px 8px 12px;
+  }
+  .lobby-start {
+    flex: 1 1 100%;
+  }
+  .lobby-faces {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lobby,
+  .lobby-card {
+    animation: none;
+    transition: none;
+  }
+}

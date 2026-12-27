@@ -1,0 +1,8 @@
+# The laptop serves the workspace at its own HTTPS hostname. Keep the original
+# browser Origin for the coordinator's explicit OAuth/CSRF origin checks.
+{$SAYGORU_LAPTOP_HOST} {
+  reverse_proxy {$SAYGORU_WORKSPACE_UPSTREAM} {
+    header_up Host {upstream_hostport}
+    flush_interval -1
+  }
+}

@@ -1,0 +1,13 @@
+[Unit]
+Description=Check host storage, backup health and SSH access rules
+
+[Service]
+Type=oneshot
+EnvironmentFile=-/etc/saygoru/backup.env
+ExecStart=/usr/local/sbin/saygoru-host-check
+StateDirectory=saygoru/alerts
+StateDirectoryMode=0700
+ProtectSystem=strict
+ReadWritePaths=/var/lib/saygoru/alerts
+ProtectHome=true
+PrivateTmp=true

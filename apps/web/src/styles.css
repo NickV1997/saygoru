@@ -1,0 +1,252 @@
+@import "tailwindcss";
+@import "@saygoru/ui-web/styles.css";
+
+@source "../../packages/ui-web/src/**/*.{ts,tsx}";
+@source "./src/**/*.{ts,tsx}";
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  font-weight: var(--font-weight-normal);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* viewport-fit=cover lets the shell reach the screen edges; keep it clear of notches and the home indicator. */
+#root {
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+}
+
+/* Switching spaces in place (lib/space-switch.ts): the sidebar holds still while the
+   conversation crossfades, instead of the whole screen redrawing. */
+.rk-space-switching [data-space-switch="sidebar"] {
+  view-transition-name: rk-space-sidebar;
+}
+.rk-space-switching [data-space-switch="main"] {
+  view-transition-name: rk-space-main;
+}
+::view-transition-group(root),
+::view-transition-group(rk-space-sidebar),
+::view-transition-group(rk-space-main) {
+  animation-duration: 0s;
+}
+::view-transition-old(root),
+::view-transition-new(root),
+::view-transition-old(rk-space-sidebar),
+::view-transition-new(rk-space-sidebar) {
+  animation-duration: 120ms;
+  animation-timing-function: ease;
+}
+::view-transition-old(rk-space-main) {
+  animation: rk-space-out 120ms ease both;
+}
+::view-transition-new(rk-space-main) {
+  animation: rk-space-in 220ms cubic-bezier(0.22, 0.61, 0.36, 1) 60ms both;
+}
+@keyframes rk-space-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes rk-space-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.rk-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.rk-scroll {
+  scrollbar-color: var(--scrollbar) transparent;
+  scrollbar-width: thin;
+}
+.rk-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.rk-scroll::-webkit-scrollbar-thumb {
+  background: var(--scrollbar);
+  border-radius: 3px;
+}
+.rk-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-hover);
+}
+
+.app-drag {
+  -webkit-app-region: drag;
+  user-select: none;
+}
+
+.app-no-drag {
+  -webkit-app-region: no-drag;
+}
+
+@keyframes rkPulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
+
+.saygoru-welcome {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  color: #fff6e7;
+  background: #161616 url("/saygoru-landscape.webp") center / cover no-repeat;
+}
+.saygoru-mast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: clamp(20px, 4vw, 52px) 7vw;
+}
+.saygoru-mast a,
+.saygoru-wordmark,
+.saygoru-enter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+.saygoru-mast a {
+  padding: 8px 14px;
+  border: 1px solid #fff5;
+  border-radius: 24px;
+  background: #181716c9;
+}
+.saygoru-wordmark {
+  font:
+    500 clamp(21px, 2vw, 30px) / 1 Georgia,
+    serif;
+  letter-spacing: -0.04em;
+}
+.saygoru-wordmark img {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+}
+.saygoru-intro {
+  margin: auto 0;
+  padding: 5vh 7vw 13vh;
+}
+.saygoru-intro h1 {
+  font:
+    400 clamp(58px, 8vw, 128px) / 0.98 Georgia,
+    serif;
+  letter-spacing: -0.055em;
+  text-shadow: 0 2px 18px #0c0c0c;
+}
+.saygoru-intro em {
+  color: #f3b19a;
+}
+.saygoru-intro p {
+  max-width: 385px;
+  font-size: clamp(16px, 1.35vw, 20px);
+  line-height: 1.55;
+  margin: 28px 0;
+  color: #fff5e6;
+  text-shadow: 0 1px 5px #000;
+}
+.saygoru-enter {
+  padding: 14px 21px;
+  border-radius: 8px;
+  background: #ffdfc9;
+  color: #241813;
+  font-weight: 600;
+}
+.saygoru-enter:hover {
+  background: #fff1e6;
+}
+@media (max-width: 640px) {
+  .saygoru-welcome {
+    background-position: 62% center;
+    background-image:
+      linear-gradient(0deg, #131211ec, transparent 85%), url("/saygoru-landscape.webp");
+  }
+  .saygoru-intro {
+    margin-top: auto;
+    margin-bottom: 0;
+    padding-bottom: 9vh;
+  }
+}
+
+/* Keep both existing surfaces mounted when the computer shares the viewport with chat. */
+[data-computer-chat],
+[data-with-chat] {
+  --computer-chat-width: clamp(20rem, 36vw, 34rem);
+  position: fixed;
+  z-index: 31;
+}
+[data-with-chat] {
+  inset-inline: 0 var(--computer-chat-width);
+  height: var(--computer-height);
+}
+[data-computer-chat] {
+  inset-inline-end: 0;
+  top: var(--computer-top);
+  height: var(--computer-height);
+  width: var(--computer-chat-width);
+  border-inline-start: 1px solid var(--sidebar-border);
+}
+@media (max-width: 767px) {
+  [data-with-chat] {
+    inset-inline: 0;
+    height: calc(var(--computer-height) * 0.45);
+    padding-bottom: 0;
+  }
+  [data-computer-chat] {
+    inset-inline: 0;
+    width: 100%;
+    top: calc(var(--computer-top) + var(--computer-height) * 0.45);
+    height: calc(var(--computer-height) * 0.55);
+    border-inline-start: none;
+    border-top: 1px solid var(--sidebar-border);
+  }
+}
+
+/* Provider colors stay inside the connection flow, including its form controls. */
+.integration-plaid {
+  color-scheme: dark;
+  --background: #061e22;
+  --foreground: #f1fbfa;
+  --card: #0a2b30;
+  --border: #315257;
+  --input: #48666a;
+  --muted-foreground: #b3cdce;
+  --primary: #7febdf;
+  --primary-hover: #a8f3ec;
+  --primary-foreground: #05292c;
+  --accent: #184148;
+  --ring: #a8f3ec;
+  --destructive: #ffaeae;
+}
+
+.integration-x {
+  color-scheme: dark;
+  --background: #050505;
+  --foreground: #f5f5f5;
+  --card: #101010;
+  --border: #343434;
+  --input: #565656;
+  --muted-foreground: #b0b0b0;
+  --primary: #f4f4f4;
+  --primary-hover: #dcdcdc;
+  --primary-foreground: #080808;
+  --accent: #242424;
+  --ring: #8ecdf7;
+  --destructive: #ffaeae;
+}
+
+.integration-x [data-slot="button"] {
+  border-radius: 999px;
+}

@@ -1,0 +1,9 @@
+# Optional drop-in: /etc/systemd/system/saygoru-backup.service.d/alerts.conf
+[Unit]
+OnFailure=saygoru-backup-alert.service
+
+[Service]
+ExecStartPost=-/usr/local/sbin/saygoru-host-alert backup-failure ""
+ReadWritePaths=/var/lib/saygoru/alerts
+StateDirectory=saygoru/alerts
+StateDirectoryMode=0700

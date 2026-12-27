@@ -1,0 +1,259 @@
+/* Temporary chat: the real chat in a window that reads as off the record. */
+.temp-chat {
+  --temp-tint: color-mix(in oklab, var(--primary) 9%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  width: min(720px, calc(100% - 2rem));
+  max-width: none;
+  height: min(86dvh, 860px);
+  padding: 0;
+  overflow: hidden;
+  border-radius: 22px;
+  background:
+    radial-gradient(120% 60% at 50% -10%, var(--temp-tint), transparent 60%), var(--background);
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--foreground) 9%, transparent),
+    0 24px 70px -20px rgb(0 0 0 / 0.45);
+}
+
+.temp-chat-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 14px 12px 18px;
+  border-bottom: 1px dashed color-mix(in oklab, var(--foreground) 14%, transparent);
+}
+.temp-chat-title {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.temp-chat-name {
+  overflow: hidden;
+  font-size: 1rem;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.temp-chat-badge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px 3px 7px;
+  border: 1px dashed color-mix(in oklab, var(--primary) 55%, transparent);
+  border-radius: 999px;
+  color: var(--primary);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.temp-chat-badge svg {
+  width: 13px;
+  height: 13px;
+}
+.temp-chat-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  transition:
+    background 120ms ease,
+    color 120ms ease;
+}
+.temp-chat-icon svg {
+  width: 18px;
+  height: 18px;
+}
+.temp-chat-icon:hover:not(:disabled) {
+  background: var(--muted);
+  color: var(--foreground);
+}
+.temp-chat-icon:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.temp-chat-icon:focus-visible,
+.temp-chat-send:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.temp-chat-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.temp-chat-empty {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 24px;
+  text-align: center;
+  animation: temp-chat-in 260ms ease-out both;
+}
+.temp-chat-hero {
+  display: grid;
+  place-items: center;
+  width: 112px;
+  height: 112px;
+  margin-bottom: 10px;
+  border: 1.5px dashed color-mix(in oklab, var(--primary) 40%, transparent);
+  border-radius: 50%;
+  background: var(--temp-tint);
+}
+.temp-chat-lead {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.temp-chat-sub {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.85rem;
+}
+.temp-chat-spin {
+  width: 22px;
+  height: 22px;
+  color: var(--muted-foreground);
+  animation: temp-chat-spin 900ms linear infinite;
+}
+
+.temp-chat-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 14px max(14px, env(safe-area-inset-bottom, 0px));
+}
+.temp-chat-error {
+  margin: 0;
+  padding-inline: 8px;
+  color: var(--destructive);
+  font-size: 0.82rem;
+}
+.temp-chat-composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 6px 6px 6px 16px;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  background: var(--card);
+  box-shadow: 0 6px 20px -12px rgb(0 0 0 / 0.35);
+  transition: border-color 120ms ease;
+}
+.temp-chat-composer:focus-within {
+  border-color: color-mix(in oklab, var(--primary) 60%, var(--border));
+}
+.temp-chat-composer[data-disabled] {
+  opacity: 0.6;
+}
+.temp-chat-composer textarea {
+  flex: 1;
+  min-width: 0;
+  max-height: 160px;
+  padding: 9px 0;
+  border: 0;
+  background: none;
+  color: var(--foreground);
+  font: inherit;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  outline: none;
+  resize: none;
+}
+.temp-chat-composer textarea::placeholder {
+  color: var(--muted-foreground);
+}
+.temp-chat-send {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  cursor: pointer;
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease;
+}
+.temp-chat-send svg {
+  width: 19px;
+  height: 19px;
+}
+.temp-chat-send:hover:not(:disabled) {
+  transform: scale(1.05);
+}
+.temp-chat-send:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.temp-chat-send .temp-chat-stop {
+  width: 13px;
+  height: 13px;
+  fill: currentColor;
+}
+
+@keyframes temp-chat-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes temp-chat-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* A phone gets the whole screen. */
+@media (max-width: 640px) {
+  /* Doubled class: beats the dialog's own centering, which shifts it by half its size. */
+  .temp-chat.temp-chat {
+    --tw-translate-x: 0;
+    --tw-translate-y: 0;
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+    border-radius: 0;
+    translate: none;
+    box-shadow: none;
+  }
+  .temp-chat-header {
+    padding-top: max(12px, env(safe-area-inset-top, 0px));
+    padding-left: max(14px, env(safe-area-inset-left, 0px));
+    padding-right: max(10px, env(safe-area-inset-right, 0px));
+  }
+  .temp-chat-footer {
+    padding-left: max(10px, env(safe-area-inset-left, 0px));
+    padding-right: max(10px, env(safe-area-inset-right, 0px));
+  }
+  .temp-chat-composer textarea {
+    font-size: 16px; /* iOS zooms into smaller text fields */
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .temp-chat-empty,
+  .temp-chat-send,
+  .temp-chat-icon {
+    animation: none;
+    transition: none;
+  }
+}
