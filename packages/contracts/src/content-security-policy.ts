@@ -81,6 +81,7 @@ function serialize(directives: Record<string, string[]>) {
 
 /** Origins an operator adds for a script a CDN in front of the app injects, such as analytics. */
 export interface ContentSecurityPolicyExtensions {
+  arcOrigin?: string | undefined;
   scriptSrc?: readonly string[];
   connectSrc?: readonly string[];
 }
@@ -114,9 +115,25 @@ export function parseContentSecuritySources(setting: string, value: string | und
   return [...new Set(sources.map((source) => source.toLowerCase()))];
 }
 
+/** One exact operator-controlled origin. Never interpolate a wildcard or raw env text into CSP. */
+export function parseArcOrigin(value?: string): string | null {
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    if (url.href !== `${url.origin}/` || url.username || url.password) return null;
+    const loopback = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+    if (loopback && ["http:", "https:"].includes(url.protocol)) return url.origin;
+    return validSource(url.origin) && !url.hostname.includes("*") ? url.origin : null;
+  } catch {
+    return null;
+  }
+}
+
 export function appContentSecurityPolicy(extensions: ContentSecurityPolicyExtensions = {}) {
+  const arc = parseArcOrigin(extensions.arcOrigin);
   const directives: Record<string, string[]> = {
     ...APP_DIRECTIVES,
+    ...(arc ? { "frame-src": ["'self'", "blob:", `${arc}/agent/review`] } : {}),
     "script-src": ["'self'", ...(extensions.scriptSrc ?? [])],
     "connect-src": ["'self'", ...(extensions.connectSrc ?? [])],
   };

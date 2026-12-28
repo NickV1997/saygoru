@@ -22,6 +22,27 @@ function directives(policy: string) {
 describe("app content security policy", () => {
   const policy = directives(APP_CONTENT_SECURITY_POLICY);
 
+  it("allows only the configured Arc review path, only as a frame", () => {
+    for (const arcOrigin of ["https://arc.example", "http://localhost:3100"]) {
+      const extended = directives(appContentSecurityPolicy({ arcOrigin }));
+      expect(extended.get("frame-src")).toEqual(["'self'", "blob:", `${arcOrigin}/agent/review`]);
+      extended.delete("frame-src");
+      const baseline = directives(APP_CONTENT_SECURITY_POLICY);
+      baseline.delete("frame-src");
+      expect(extended).toEqual(baseline);
+    }
+    for (const arcOrigin of [
+      "http://arc.example",
+      "https://*.example.org",
+      "https://x;",
+      "https://u@arc.example",
+      "https://arc.example/path",
+      "https://arc.example?x",
+    ]) {
+      expect(appContentSecurityPolicy({ arcOrigin })).toBe(APP_CONTENT_SECURITY_POLICY);
+    }
+  });
+
   it("runs only same-origin script files", () => {
     expect(policy.get("script-src")).toEqual(["'self'"]);
     expect(policy.get("default-src")).toEqual(["'self'"]);

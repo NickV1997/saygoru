@@ -11,6 +11,7 @@ import {
 import { phoneCallSettings } from "@saygoru/core";
 import { loadRootEnv } from "@saygoru/core/node/load-root-env";
 import { stopOnShutdownSignals } from "@saygoru/core/node/shutdown-signals";
+import { proposeArc, readArcDiscovery, readArcFinance, readArcMarket } from "../../api/src/arc.js";
 import { startWorkerHealth, watchEventLoopStalls } from "./health.js";
 import { createWorkerSecretStore } from "./secret-store.js";
 import { startTailnetDiscovery } from "./tailnet-discovery.js";
@@ -261,6 +262,10 @@ async function main() {
   const cloudAgent = createCloudAgentConnection();
   const paymentWallet = await createPaymentWalletProvider();
   const executor = createRunExecutor({
+    proposeArc,
+    readArcDiscovery,
+    readArcFinance,
+    readArcMarket,
     teamRunner,
     maxUploadSizeBytes: uploadSizeFromEnv(process.env),
     prisma,

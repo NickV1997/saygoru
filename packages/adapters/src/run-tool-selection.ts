@@ -15,6 +15,9 @@ import { filterBuiltinToolsForRun, filterBuiltinToolsForThread } from "./schedul
 export const READ_ONLY_AGENT_TOOLS = new Set([
   "x_read_post",
   "x_read_feed",
+  "arc_finance",
+  "arc_market",
+  "arc_discovery",
   "read_finances",
   "read_agent_memory",
   "computer_observe",
@@ -115,6 +118,7 @@ export function selectBuiltinToolsForRun(options: {
   /** The run's user connected a payment wallet. */
   paymentWalletEnabled?: boolean;
   resumeAccess?: boolean;
+  arcAccess?: boolean;
   plaidAccess?: boolean;
   xAccess?: "public" | "user";
   mediaImagesEnabled?: boolean;
@@ -158,6 +162,11 @@ export function selectBuiltinToolsForRun(options: {
         (!!options.xAccess && (tool.name !== "x_publish_post" || options.xAccess === "user"))) &&
       (!["get_uploaded_resume", "save_resume"].includes(tool.name) ||
         options.resumeAccess === true) &&
+      (!["arc_finance", "arc_market", "arc_discovery", "arc_propose"].includes(tool.name) ||
+        (options.arcAccess &&
+          ownerStartedRun &&
+          !options.groupId &&
+          !options.messagingChannelRun)) &&
       (tool.name !== "read_finances" ||
         (options.plaidAccess && !options.groupId && !options.messagingChannelRun)) &&
       (options.trigger !== "created" || CREATED_RUN_TOOL_NAMES.has(tool.name)) &&

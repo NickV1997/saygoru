@@ -41,6 +41,7 @@ import { IncomingCall } from "../components/call/IncomingCall";
 import { AgentDashboard } from "../components/dashboard/AgentDashboard";
 import { HatchCelebration } from "../components/hatch/HatchCelebration";
 import { useNewBots } from "../components/hatch/use-new-bots";
+import { ArcChat } from "../components/integrations/ArcConnection";
 import { PageLoading } from "../components/PageLoading";
 import { PushPrompt } from "../components/PushPrompt";
 import { TeamMeeting } from "../components/team/TeamMeeting";
@@ -1297,6 +1298,9 @@ function SpaceShell() {
                 </Button>
               </div>
             )}
+            {active && !inGroup && !inWizard && !recordingSkill ? (
+              <ArcChat key={active.id} agentId={active.id} />
+            ) : null}
             <Composer
               key={inGroup ? `group:${groupId}` : `bot:${active?.id}`}
               draftKey={inGroup ? `group:${groupId}` : `bot:${active?.id}`}

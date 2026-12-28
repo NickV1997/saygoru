@@ -15,7 +15,9 @@ import type {
   SecretStore,
   WebProvider,
 } from "@saygoru/adapter-kit";
+import type { Actor } from "@saygoru/contracts";
 import type { PrismaClient, RunLease, ThreadEvents } from "@saygoru/db";
+import type { ArcMarketInput } from "./arc-market-input.js";
 import type { CloudAgentConnection } from "./cloud-agent-factory.js";
 import type { MemoryProviderResolver } from "./memory-provider-factory.js";
 import type { CodexLiveCatalog } from "./pi-codex-catalog.js";
@@ -42,6 +44,24 @@ export interface ExecutorDeps {
   };
   secrets: string[];
   secretStore: SecretStore;
+  proposeArc?: (
+    deps: { prisma: PrismaClient; secrets: SecretStore },
+    actor: Actor,
+    agentId: string,
+    draft: import("@saygoru/contracts").ArcProposalInput,
+  ) => Promise<unknown>;
+  readArcFinance?: (
+    deps: { prisma: PrismaClient; secrets: SecretStore },
+    actor: Actor,
+    agentId: string,
+  ) => Promise<unknown>;
+  readArcDiscovery?: ExecutorDeps["readArcFinance"];
+  readArcMarket?: (
+    deps: { prisma: PrismaClient; secrets: SecretStore },
+    actor: Actor,
+    agentId: string,
+    market: ArcMarketInput,
+  ) => Promise<unknown>;
   deploymentModelKey?: string;
   /** The deployment default model can run; see resolveDeploymentModel. */
   deploymentModelConfigured?: boolean;

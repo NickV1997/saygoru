@@ -1,5 +1,6 @@
 import { XTimelinePost } from "@saygoru/contracts";
 import { normalizedHttpUrl } from "@saygoru/core/egress";
+import { arcDiscoveryTool, arcFinanceTool, arcMarketTool, arcProposalTool } from "./arc-finance.js";
 import { executeCloudAgentTool } from "./cloud-agent-service.js";
 import { collectLogIds } from "./composio-connector.js";
 import { connectApp } from "./connect-app.js";
@@ -137,6 +138,10 @@ export const integrationTools: ToolHandlers = {
   x_read_post: xTool,
   x_read_feed: xTool,
   x_publish_post: xTool,
+  arc_finance: arcFinanceTool,
+  arc_discovery: arcDiscoveryTool,
+  arc_market: arcMarketTool,
+  arc_propose: arcProposalTool,
   async read_finances(ctx, call) {
     if (
       ctx.thread.groupId ||

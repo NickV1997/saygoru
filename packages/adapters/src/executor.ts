@@ -49,6 +49,7 @@ import { enrichLogContext, getLogger } from "@saygoru/logging";
 import { sanitizedError } from "@saygoru/logging/monitoring";
 import { formatAgentEnvironmentInstruction } from "./agent-environment.js";
 import { createApprovedEffectReplayQueue } from "./approval-effect.js";
+import { arcAvailable } from "./arc-finance.js";
 import { PARTIAL_REPLY_NOTE } from "./automated-messages.js";
 import { loadBotMessageContext } from "./bot-messages.js";
 import {
@@ -1244,6 +1245,13 @@ export function createRunExecutor(executorDeps: ExecutorDeps) {
           userComputer = resolved.state;
           pinnedUserComputer = resolved.computer;
         }
+        const arcAccess = await arcAvailable({
+          deps,
+          run,
+          bot,
+          thread,
+          source: { ownerStartedRun, messagingChannelRun, peerMessage },
+        });
         const builtins = [
           ...selectBuiltinToolsForRun({
             wizardComputerPairing:
@@ -1276,6 +1284,7 @@ export function createRunExecutor(executorDeps: ExecutorDeps) {
               !thread.externalConversationId &&
               run.trigger !== "webhook" &&
               storedConnections.some((c) => c.connectorId === "resume" && c.status === "connected"),
+            arcAccess,
             plaidAccess: plaidRole !== "none",
             voiceCall,
             disabledBuiltinTools: bot.peerIsolation
@@ -1514,6 +1523,14 @@ export function createRunExecutor(executorDeps: ExecutorDeps) {
         if (nativeX?.providerRef)
           appNames.push(
             `${nativeX.displayName} (account ID ${nativeX.providerRef}, native tools x_read_post, x_read_feed, x_publish_post)`,
+          );
+        if (builtins.some((tool) => tool.name === "arc_finance"))
+          appNames.push("Arc (use arc_finance for authorized read-only wallet data)");
+        if (builtins.some((tool) => tool.name === "arc_propose"))
+          appNames.push("Arc (arc_propose creates drafts only; owner reviews in Arc)");
+        if (builtins.some((tool) => tool.name === "arc_market"))
+          appNames.push(
+            "Arc (use arc_market for candles and arc_discovery for tokens and prediction markets; read-only)",
           );
         if (plaidRole !== "none" && !disabledBuiltinTools.has("read_finances"))
           appNames.push(

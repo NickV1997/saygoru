@@ -470,6 +470,9 @@ export async function destroyBot(
         },
       });
       await tx.bot.delete({ where: { id: bot.id } });
+      await tx.secret.deleteMany({
+        where: { kind: `arc:${bot.id}`, spaceId: bot.spaceId },
+      });
       if (webhookSecretId) {
         await tx.secret.deleteMany({
           where: { id: webhookSecretId, kind: "webhook", spaceId: bot.spaceId },

@@ -21,6 +21,10 @@ const FIND_TOOL_LIMIT = 3;
 export const CORE_BUILTIN_TOOL_NAMES: ReadonlySet<string> = new Set([
   "shell",
   "user_computer_shell",
+  "arc_finance",
+  "arc_market",
+  "arc_discovery",
+  "arc_propose",
   "read_finances",
   "get_uploaded_resume",
   "read_file",

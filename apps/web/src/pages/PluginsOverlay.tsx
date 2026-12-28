@@ -54,6 +54,7 @@ import { queryOptions, skipToken, useQuery, useQueryClient } from "@tanstack/rea
 import { ChevronDown, ChevronLeft, ChevronRight, Plus, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { ArcConnection, useArcStatus } from "../components/integrations/ArcConnection";
 import { IntegrationSetup } from "../components/integrations/IntegrationSetup";
 import type {
   ManagedAppLink,
@@ -222,7 +223,23 @@ export function PluginsOverlay({
   const integrations = useQuery(integrationsOptions);
   const catalogLoaded = integrations.data !== undefined;
   const loading = !catalogLoaded && integrations.isFetching;
-  const catalog = integrations.data?.catalog ?? NO_CATALOG;
+  const arc = useArcStatus(activeBotId);
+  // Arc grants belong to a single agent, never the shared integrations cache.
+  const catalog = useMemo(() => {
+    const items = integrations.data?.catalog ?? NO_CATALOG;
+    if (!activeBotId || (!arc.isError && !arc.data?.enabled)) return items;
+    const result = [...items];
+    const plaid = items.findIndex((item) => item.connectorId === "plaid");
+    result.splice(plaid + 1, 0, {
+      connectorId: "arc",
+      slug: "arc",
+      name: "Arc",
+      logo: null,
+      noAuth: false,
+      connected: arc.data?.connected ?? false,
+    });
+    return result;
+  }, [integrations.data, activeBotId, arc.isError, arc.data]);
   const connections = integrations.data?.connections ?? NO_CONNECTIONS;
   const sources = integrations.data?.sources ?? NO_SOURCES;
   const pluginInstalls = integrations.data?.plugins ?? NO_SOURCES;
@@ -245,9 +262,10 @@ export function PluginsOverlay({
     : null;
   const toolsQuery = useQuery(
     queries.connections.tools.queryOptions({
-      input: detailKey
-        ? { connectorId: detailKey.connectorId, provider: detailKey.slug }
-        : skipToken,
+      input:
+        detailKey && detailKey.connectorId !== "arc"
+          ? { connectorId: detailKey.connectorId, provider: detailKey.slug }
+          : skipToken,
     }),
   );
   const tools = (detailKey && toolsQuery.data) || [];
@@ -402,7 +420,12 @@ export function PluginsOverlay({
 
   /** A managed app whose brand also has a plugin opens one page with its skills. */
   function openApp(item: ConnectionCatalogItem) {
-    if (item.connectorId === "resume" || nativeAppPath(item.connectorId)) return openDetail(item);
+    if (
+      item.connectorId === "arc" ||
+      item.connectorId === "resume" ||
+      nativeAppPath(item.connectorId)
+    )
+      return openDetail(item);
     const entry = pluginForApp.get(catalogItemKey(item));
     if (entry) openPlugin(pluginSelection(entry));
     else openDetail(item);
@@ -477,7 +500,12 @@ export function PluginsOverlay({
   }
 
   async function connect(item: ConnectionCatalogItem) {
-    if (item.connectorId === "resume" || nativeAppPath(item.connectorId)) return openDetail(item);
+    if (
+      item.connectorId === "arc" ||
+      item.connectorId === "resume" ||
+      nativeAppPath(item.connectorId)
+    )
+      return openDetail(item);
     connectionAttempt.current?.abort();
     const controller = new AbortController();
     connectionAttempt.current = controller;
@@ -746,6 +774,7 @@ export function PluginsOverlay({
   ) {
     const connected = itemConnected(item);
     const openable =
+      item.connectorId === "arc" ||
       item.connectorId === "resume" ||
       nativeAppPath(item.connectorId) ||
       connected ||
@@ -1732,7 +1761,14 @@ export function PluginsOverlay({
               onChanged={refresh}
             />
           ) : detailItem ? (
-            renderDetail(detailItem)
+            detailItem.connectorId === "arc" && activeBotId ? (
+              <div className="space-y-5">
+                {renderViewTitle("Arc", closeDetail)}
+                <ArcConnection key={activeBotId} agentId={activeBotId} status={arc} />
+              </div>
+            ) : (
+              renderDetail(detailItem)
+            )
           ) : view === "manage" ? (
             renderManage()
           ) : view === "github" ? (
