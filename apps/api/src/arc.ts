@@ -536,6 +536,7 @@ export async function readArcFinance(
         ? next.before !== data.transactions?.at(-1)?.signature || next.before === page.before
         : next.offset !== (page.offset ?? 0) + rows.length))) throw denied;
   }
+  if (page.section && page.section !== "positions" && data.unavailablePositions) throw denied;
   const priced = data.holdings?.filter((h) => h.usd !== null);
   const subtotal = priced?.reduce((sum, h) => sum + h.usd!, 0) ?? null;
   if (subtotal !== null && !Number.isFinite(subtotal)) throw denied;
@@ -557,6 +558,6 @@ export async function readArcFinance(
         }))
         .sort((a, b) => (b.usd ?? -1) - (a.usd ?? -1)) ?? null,
     coverage:
-      "Null means unavailable or not requested. Subtotal and allocation cover priced rows on this page only. Truncated sections have more rows; stop if next is absent. Transaction times are Unix seconds. Phoenix P/L excludes unsettled funding and fees; do not add it to spot balances.",
+      "Null means unavailable or not requested. Subtotal and allocation cover priced rows on this page only. Truncated sections have more rows; stop if next is absent. Transaction times are Unix seconds. Sources in unavailablePositions are missing, not empty; restart pagination if coverage changes. Prediction size is contracts. Earn underlying replaces the receipt token in holdings; do not count both. Borrow debt is a liability, not an asset. Phoenix P/L excludes unsettled funding and fees; do not add it to spot balances.",
   };
 }

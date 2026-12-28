@@ -294,3 +294,37 @@ it("forwards exact Jupiter swap terms only, never metadata or signing payloads",
   await invoke(draft);
   expect(propose).toHaveBeenCalledWith(expect.anything(), expect.objectContaining(owner), "bot", draft);
 });
+
+it("passes exact SPL drafts without accepting supplied token-program or account metadata", async () => {
+  const { ctx } = fixture();
+  const propose = vi.fn().mockResolvedValue({ status: "draft" });
+  ctx.deps.proposeArc = propose;
+  const draft = {
+    kind: "transfer",
+    requestId: "f6dd1880-ce73-4820-bcab-b05504cffedf",
+    mint: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    recipient: "9xQeWvG816bUx9EPfEZKjPZ1J7TW1QKRd82eJUnn7mJ",
+    amount: "9007199254.740993",
+  };
+  const invoke = (changes: object) =>
+    integrationTools.arc_propose!(ctx, {
+      args: { draft: { ...draft, ...changes } },
+      finish: async (value: unknown) => value,
+    } as ToolCall);
+  for (const changes of [
+    { tokenProgram: "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA" },
+    { destinationTokenAccount: draft.recipient },
+    { decimals: 6 },
+    { amount: 1 },
+    { mint: "USDC" },
+  ])
+    expect(await invoke(changes)).toHaveProperty("error");
+  expect(propose).not.toHaveBeenCalled();
+  expect(await invoke({})).toEqual({ status: "draft" });
+  expect(propose).toHaveBeenCalledWith(
+    expect.anything(),
+    expect.objectContaining(owner),
+    "bot",
+    draft,
+  );
+});

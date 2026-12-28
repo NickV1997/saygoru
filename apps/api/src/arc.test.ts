@@ -275,6 +275,19 @@ it("reads only the approved agent, strips extra fields and distinguishes partial
   const last = await readArcFinance(deps, actor, "a", page, enabled, remote);
   expect(last).toMatchObject({ spotValueUsd: null, pricedSubtotalUsd: 25, holdings: [{ isNative: true }] });
   expect(remote).toHaveBeenLastCalledWith(`${origin}/api/agent/finance?section=holdings&limit=1&offset=2`, expect.objectContaining({ method: "GET" }));
+  const positions = [
+    { kind: "prediction", marketId: "m", side: "no", size: "1.25", claimable: true, valueUsd: 5 },
+    { kind: "earn", receiptMint: row.mint, shares: "0.5", underlying: row },
+    { kind: "borrow", vaultId: 7, liquidated: false, collateral: row, debt: row },
+  ];
+  const positionPage = { ...data, holdings: null, unavailablePositions: ["phoenix"], positions };
+  remote.mockResolvedValueOnce(Response.json({ ...positionPage, positions: positions.map(p => ({ ...p, owner: token })) }));
+  const account = await readArcFinance(deps, actor, "a", { section: "positions" }, enabled, remote);
+  expect(account.positions).toEqual(positions);
+  expect(account.unavailablePositions).toEqual(["phoenix"]);
+  expect(account.spotValueUsd).toBeNull();
+  remote.mockResolvedValueOnce(Response.json({ ...positionPage, positions: [{ ...positions[2], debt: { ...row, amount: "-1" } }] }));
+  await expect(read()).rejects.toThrow();
   const before = "3".repeat(88);
   const next = { transactions: { section: "transactions", before, limit: 1 } };
   remote.mockResolvedValueOnce(Response.json({ ...data, holdings: null, positions: null, truncated: ["transactions"], next,

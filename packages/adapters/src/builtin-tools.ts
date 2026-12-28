@@ -295,7 +295,7 @@ export const builtinAgentTools: ConnectorTool[] = [
   {
     name: "arc_finance",
     description:
-      "Read this agent's authorized Arc wallet snapshot in private owner chat. Omit arguments for overview or choose section and limit (1-50). Pass next[section] unchanged for more: before for transactions, offset for holdings/positions. Pages are live, not frozen. Distinguish native SOL from WSOL by isNative. No trading or transfers. For combined analysis, separately use read_finances for Plaid if available. Label sources and coverage. Keep currencies separate unless using an explicit dated FX rate. Never double count holdings across sources, totals and components, or transfers as income or spending.",
+      "Read this agent's authorized Arc wallet snapshot in private owner chat. Omit arguments for overview or choose section and limit (1-50). Pass next[section] unchanged for more: before for transactions, offset for holdings/positions. Positions include Phoenix perps, predictions and Jupiter Lend earn and borrow. Check unavailablePositions before inferring absence. Pages are live, not frozen. Distinguish native SOL from WSOL by isNative. No trading or transfers. For combined analysis, separately use read_finances for Plaid if available. Label sources and coverage. Keep currencies separate unless using an explicit dated FX rate. Never double count holdings across sources, totals and components, or transfers as income or spending.",
     readOnly: true,
     inputSchema: z.toJSONSchema(ArcFinanceInput, { io: "input" }),
   },
@@ -316,7 +316,7 @@ export const builtinAgentTools: ConnectorTool[] = [
   {
     name: "arc_propose",
     description:
-      "Create only a draft explicitly requested by the owner in private chat. Use a fresh UUID requestId per intent; reuse it unchanged on retry. Use exact positive decimal strings, never guess addresses or amounts. For swaps use exact distinct Solana mainnet inputMint and outputMint, amount in input token units, and 1–100 slippageBps (default 50). Arc checks verified Jupiter metadata and route availability; a separate native wallet review is required to trade. Never supply token metadata or transaction bytes. On success include the exact returned reviewUrl as a clickable [Review in Arc] link. Never construct a link. If unavailable, direct the owner to Connect apps → Arc for this agent. Only Arc can approve or reject. Never signs or executes.",
+      "Create only a draft explicitly requested by the owner in private chat. Use a fresh UUID requestId per intent; reuse it unchanged on retry. Use exact positive decimal strings, never guess addresses or amounts. For SPL transfers use kind transfer, the exact mint, recipient wallet (not a token account), and amount in display units. Arc validates the program and accounts; direct review supports classic SPL and extension-free Token-2022 mints with existing associated accounts. For swaps use exact distinct Solana mainnet inputMint and outputMint, amount in input token units, and 1–100 slippageBps (default 50). Arc checks verified Jupiter metadata and route availability; a separate native wallet review is required to trade. Never supply token metadata or transaction bytes. On success include the exact returned reviewUrl as a clickable [Review in Arc] link. Never construct a link. If unavailable, direct the owner to Connect apps → Arc for this agent. Only Arc can approve or reject. Never signs or executes.",
     readOnly: false,
     inputSchema: z.toJSONSchema(ArcProposalToolInput, { io: "input" }),
   },

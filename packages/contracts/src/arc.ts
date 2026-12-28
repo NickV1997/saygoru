@@ -72,6 +72,13 @@ export const ArcFinanceInput = z.strictObject({
 );
 export type ArcFinanceInput = z.infer<typeof ArcFinanceInput>;
 
+const lendAsset = z.object({
+  mint: z.string().regex(/^[1-9A-HJ-NP-Za-km-z]{32,44}$/),
+  symbol: label.catch("UNKNOWN"),
+  amount: decimal,
+  usd: z.number().nonnegative().nullable(),
+});
+
 export const arcSnapshot = z.object({
   next: z.partialRecord(financeSection, ArcFinanceInput).optional(),
   asOf: z.string().datetime(),
@@ -98,15 +105,38 @@ export const arcSnapshot = z.object({
     )
     .max(50)
     .nullable(),
+  unavailablePositions: z.array(z.enum(["phoenix", "prediction", "earn", "borrow"])).max(4).optional(),
   positions: z
-    .array(
+    .array(z.union([
       z.object({
+        kind: z.literal("phoenix").optional(),
         market: label,
         side: z.enum(["long", "short"]),
         size: decimal,
         unrealizedPnlUsd: z.number().nullable(),
       }),
-    )
+      z.object({
+        kind: z.literal("prediction"),
+        marketId: z.string().regex(/^[a-zA-Z0-9._:$-]{1,128}$/),
+        side: z.enum(["yes", "no"]),
+        size: decimal,
+        claimable: z.boolean(),
+        valueUsd: z.number().nonnegative().nullable(),
+      }),
+      z.object({
+        kind: z.literal("earn"),
+        receiptMint: lendAsset.shape.mint,
+        shares: decimal,
+        underlying: lendAsset,
+      }),
+      z.object({
+        kind: z.literal("borrow"),
+        vaultId: z.number().int().nonnegative(),
+        liquidated: z.boolean(),
+        collateral: lendAsset,
+        debt: lendAsset,
+      }),
+    ]))
     .max(100)
     .nullable(),
 });
