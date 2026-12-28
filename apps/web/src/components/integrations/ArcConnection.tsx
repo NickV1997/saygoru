@@ -3,6 +3,7 @@ import {
   type ArcPendingProposal,
   type ArcReviewedProposal,
   arcDiscovery,
+  arcSchemas,
 } from "@saygoru/contracts";
 import { parseArcOrigin } from "@saygoru/contracts/content-security-policy";
 import { Button } from "@saygoru/ui-web";
@@ -50,6 +51,42 @@ export function useArcStatus(agentId?: string) {
     gcTime: 0,
     queryFn: ({ signal }) => request<Status>(agentId ?? "", signal),
   });
+}
+
+export function ArcAgentPicker({
+  agents,
+  agentId,
+  onSelect,
+  onNewBot,
+}: {
+  agents: readonly { id: string; name: string }[];
+  agentId: string | undefined;
+  onSelect: (id: string) => void;
+  onNewBot: () => void;
+}) {
+  return agents.length ? (
+    <label className="flex items-center gap-3">
+      <Trans>Select a bot</Trans>
+      <select
+        className="min-w-0 rounded-lg border bg-background p-2"
+        value={agentId ?? ""}
+        onChange={(event) => onSelect(event.target.value)}
+      >
+        <option disabled value="">
+          —
+        </option>
+        {agents.map((bot) => (
+          <option key={bot.id} value={bot.id}>
+            {bot.name}
+          </option>
+        ))}
+      </select>
+    </label>
+  ) : (
+    <Button onClick={onNewBot}>
+      <Trans>New bot</Trans>
+    </Button>
+  );
 }
 
 export function ArcConnection({
@@ -146,13 +183,11 @@ export function ArcConnection({
           },
         );
         if (signal.aborted) return;
-        const url = new URL(result.url);
+        const trusted = parseArcOrigin(data?.reviewOrigin);
         if (
-          url.protocol !== "https:" &&
-          !(
-            url.protocol === "http:" &&
-            ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)
-          )
+          !trusted ||
+          !arcSchemas.pair.safeParse(result).success ||
+          result.url !== `${trusted}/agent/connect?id=${result.id}`
         )
           throw new Error("Invalid Arc URL");
         setPair(result);
@@ -219,7 +254,10 @@ export function ArcConnection({
       </fieldset>
       {review ? <ArcProposals list={list} origin={data.reviewOrigin} /> : null}
       {data.connected && data.scopes.includes("finance:read") ? (
-        <ArcMarket agentId={agentId} request={request} />
+        <>
+          <ArcMarket agentId={agentId} request={request} />
+          <ArcDiscoveryPanel agentId={agentId} />
+        </>
       ) : null}
       {data.connected && data.expiresAt ? (
         <p>
@@ -229,6 +267,8 @@ export function ArcConnection({
       {pair ? (
         <p role="status">
           <Trans>Waiting for approval.</Trans>{" "}
+          <Trans>Match this request ID in Arc:</Trans>{" "}
+          <code className="break-all">{pair.id}</code>{" "}
           <a
             className="underline"
             href={pair.url}
@@ -435,20 +475,13 @@ function ArcReview({
   origin: string | undefined;
   refresh: ReturnType<typeof useArcProposals>["refetch"];
 }) {
-  const { t } = useLingui();
-  const dialog = useRef<HTMLDialogElement>(null);
-  const [open, setOpen] = useState(false);
-  // Only the authenticated proposals endpoint establishes a decision, never frame events.
+  // Arc may disallow framing or third-party cookies on a fresh install.
+  // Refresh from the authenticated API, never a message from the new tab.
   useEffect(() => {
-    if (!open) return;
     const update = () => void refresh({ cancelRefetch: false });
-    const timer = window.setInterval(update, 3000);
     window.addEventListener("focus", update);
-    return () => {
-      window.clearInterval(timer);
-      window.removeEventListener("focus", update);
-    };
-  }, [open, refresh]);
+    return () => window.removeEventListener("focus", update);
+  }, [refresh]);
   const trusted = parseArcOrigin(origin);
   if (
     !trusted ||
@@ -461,7 +494,7 @@ function ArcReview({
       </p>
     );
   }
-  const fallback = (
+  return (
     <a
       className="underline"
       href={item.reviewUrl}
@@ -471,113 +504,17 @@ function ArcReview({
       <Trans>Open Arc in a new tab</Trans>
     </a>
   );
-  if (
-    trusted === window.location.origin ||
-    typeof HTMLDialogElement === "undefined" ||
-    !HTMLDialogElement.prototype.showModal
-  )
-    return fallback;
-  return (
-    <div className="flex flex-wrap items-center gap-3">
-      <Button
-        type="button"
-        onClick={() => {
-          dialog.current?.showModal();
-          setOpen(true);
-        }}
-      >
-        <Trans>Review in Arc</Trans>
-      </Button>
-      {fallback}
-      <dialog
-        ref={dialog}
-        aria-label={t`Review in Arc`}
-        className="m-auto w-[min(96vw,36rem)] rounded-xl bg-background text-foreground backdrop:bg-black/60"
-        onClose={() => {
-          setOpen(false);
-          void refresh();
-        }}
-      >
-        {open && (
-          <>
-            <div className="flex flex-wrap items-center justify-between gap-3 p-3">
-              <bdi className="break-all">{trusted}</bdi>
-              {fallback}
-              <Button type="button" onClick={() => dialog.current?.close()}>
-                <Trans>Close</Trans>
-              </Button>
-            </div>
-            <iframe
-              title={t`Review in Arc`}
-              className="h-[70dvh] w-full"
-              src={item.reviewUrl}
-              sandbox="allow-scripts allow-same-origin allow-forms"
-              referrerPolicy="no-referrer"
-            />
-          </>
-        )}
-      </dialog>
-    </div>
-  );
 }
 
-export function ArcChat({ agentId }: { agentId: string }) {
-  const status = useArcStatus(agentId);
+function ArcDiscoveryPanel({ agentId }: { agentId: string }) {
   const [open, setOpen] = useState(false);
-  const data = status.data;
-  const review = Boolean(
-    data?.connected && data.scopes.some((s) => s.endsWith(":propose")),
-  );
-  const list = useArcProposals(agentId, review && !status.isError);
-  if (status.isError || !data?.enabled) return null;
-  const read = data.connected && data.scopes.includes("finance:read");
-  const count =
-    list.data?.proposals.filter(
-      (item) => Date.parse(item.expiresAt) > Date.now(),
-    ).length ?? 0;
   return (
-    <section className="pointer-events-auto mx-auto max-w-3xl rounded-t-xl border bg-background px-4 py-2 text-sm">
-      <button
-        type="button"
-        className="w-full text-left font-medium"
-        aria-expanded={open}
-        onClick={() => setOpen(!open)}
-      >
-        {!data.connected ? (
-          <Trans>Connect Arc</Trans>
-        ) : !read && !review ? (
-          <Trans>Manage Arc</Trans>
-        ) : read && review ? (
-          <Trans>Arc · Markets and drafts</Trans>
-        ) : read ? (
-          <Trans>Arc · Markets</Trans>
-        ) : (
-          <Trans>Arc · Review drafts</Trans>
-        )}
-        {review && !list.isError && count > 0 ? (
-          <span className="ml-2" aria-live="polite">
-            <Trans>{count} pending</Trans>
-          </span>
-        ) : null}
-      </button>
-      {!read && !review ? (
-        <div hidden={!open} className="max-h-[45dvh] overflow-y-auto py-3">
-          <ArcConnection agentId={agentId} status={status} />
-        </div>
-      ) : (
-        open && (
-          <div className="max-h-[45dvh] space-y-3 overflow-y-auto py-3">
-            {review && <ArcProposals list={list} origin={data.reviewOrigin} />}
-            {read && (
-              <>
-                <ArcMarket agentId={agentId} request={request} />
-                <ArcDiscovery agentId={agentId} />
-              </>
-            )}
-          </div>
-        )
-      )}
-    </section>
+    <details onToggle={(event) => setOpen(event.currentTarget.open)}>
+      <summary className="cursor-pointer font-medium">
+        <Trans>Explore markets</Trans>
+      </summary>
+      {open && <ArcDiscovery agentId={agentId} />}
+    </details>
   );
 }
 

@@ -762,6 +762,10 @@ msgstr "Always allowed"
 msgid "Always open {site}"
 msgstr "Always open {site}"
 
+#: src/components/integrations/ArcConnection.tsx
+msgid "Amount (USD)"
+msgstr "Amount (USD)"
+
 #: src/lib/model-connection-preflight.ts
 msgid "An API key is stored for this provider, not a subscription sign-in."
 msgstr "An API key is stored for this provider, not a subscription sign-in."
@@ -885,6 +889,18 @@ msgstr "Approving…"
 msgid "Apps"
 msgstr "Apps"
 
+#: src/components/integrations/ArcConnection.tsx
+msgid "Arc approval failed or expired. Try again."
+msgstr "Arc approval failed or expired. Try again."
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Arc approval timed out. Try again."
+msgstr "Arc approval timed out. Try again."
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Arc review unavailable."
+msgstr "Arc review unavailable."
+
 #: src/pages/BotContextMenu.tsx
 msgid "Archive"
 msgstr "Archive"
@@ -913,6 +929,10 @@ msgstr "Ask"
 #: src/pages/shell/computer-panel.tsx
 msgid "Asleep"
 msgstr "Asleep"
+
+#: src/components/integrations/ArcMarket.tsx
+msgid "Asset"
+msgstr "Asset"
 
 #. placeholder {0}: preset.time
 #: src/lib/cron.ts
@@ -1195,6 +1215,10 @@ msgstr "cancelled"
 #: src/pages/ActivityList.tsx
 msgid "Cancelled"
 msgstr "Cancelled"
+
+#: src/components/integrations/ArcMarket.tsx
+msgid "Candlesticks and volume"
+msgstr "Candlesticks and volume"
 
 #: src/pages/Artifacts.tsx
 msgid "Card view"
@@ -1583,6 +1607,10 @@ msgstr "Confirm removal"
 msgid "Confirm the URL is reachable from this browser session, then test again."
 msgstr "Confirm the URL is reachable from this browser session, then test again."
 
+#: src/components/integrations/ArcConnection.tsx
+msgid "Confirmed"
+msgstr "Confirmed"
+
 #: src/components/integrations/IntegrationSetup.tsx
 #: src/components/integrations/plugin-marketplace.tsx
 #: src/pages/memory-providers/HonchoSettingsForm.tsx
@@ -1623,6 +1651,10 @@ msgstr "Connect API key"
 msgid "Connect apps"
 msgstr "Connect apps"
 
+#: src/components/integrations/ArcConnection.tsx
+msgid "Connect Arc"
+msgstr "Connect Arc"
+
 #: src/components/ComputerDeviceSettings.tsx
 msgid "Connect computer"
 msgstr "Connect computer"
@@ -1662,6 +1694,10 @@ msgstr "Connected"
 #: src/pages/VoiceSettingsOverlay.tsx
 msgid "Connected {0}."
 msgstr "Connected {0}."
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Connected to Arc"
+msgstr "Connected to Arc"
 
 #: src/components/integrations/plugin-marketplace.tsx
 #: src/pages/McpServersOverlay.tsx
@@ -1799,6 +1835,10 @@ msgstr "Could not change password"
 #: src/components/integrations/space-availability.tsx
 msgid "Could not change where this is available"
 msgstr "Could not change where this is available"
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Could not check Arc status."
+msgstr "Could not check Arc status."
 
 #: src/lib/model-connection-preflight.ts
 msgid "Could not check stored credentials."
@@ -2276,6 +2316,10 @@ msgstr "Could not update name"
 msgid "Could not update reaction"
 msgstr "Could not update reaction"
 
+#: src/components/integrations/ArcConnection.tsx
+msgid "Could not update the Arc connection. Try again."
+msgstr "Could not update the Arc connection. Try again."
+
 #: src/components/ComputersUnavailableHint.tsx
 msgid "Could not verify computer setup ({failureMessage}). Fix the connection, then check again."
 msgstr "Could not verify computer setup ({failureMessage}). Fix the connection, then check again."
@@ -2611,6 +2655,7 @@ msgstr "Disabled"
 msgid "Discard recording"
 msgstr "Discard recording"
 
+#: src/components/integrations/ArcConnection.tsx
 #: src/pages/McpServersOverlay.tsx
 #: src/pages/MemorySettingsOverlay.tsx
 #: src/pages/MessagingSettingsPanel.tsx
@@ -2805,6 +2850,10 @@ msgstr "Enter a whole number from 1 to 1000 for the image limit."
 msgid "Enter an API key before testing."
 msgstr "Enter an API key before testing."
 
+#: src/components/integrations/ArcMarket.tsx
+msgid "Entry"
+msgstr "Entry"
+
 #: src/pages/McpServersOverlay.tsx
 msgid "Environment variables"
 msgstr "Environment variables"
@@ -2898,6 +2947,16 @@ msgstr "Expand table"
 msgid "expired"
 msgstr "expired"
 
+#. placeholder {0}: new Date(data.expiresAt).toLocaleString()
+#. placeholder {0}: new Date(expiresAt).toLocaleString()
+#: src/components/integrations/ArcConnection.tsx
+msgid "Expires {0}"
+msgstr "Expires {0}"
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Explore markets"
+msgstr "Explore markets"
+
 #: src/components/AccountDataSettings.tsx
 #: src/pages/shell/bot-panel.tsx
 msgid "Export"
@@ -2934,6 +2993,7 @@ msgstr "Extra high"
 msgid "failed"
 msgstr "failed"
 
+#: src/components/integrations/ArcConnection.tsx
 #: src/components/SubagentCard.tsx
 #: src/pages/ActivityList.tsx
 msgid "Failed"
@@ -3051,6 +3111,10 @@ msgstr "From {0}"
 #: src/pages/PluginsOverlay.tsx
 msgid "From GitHub"
 msgstr "From GitHub"
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "From mint"
+msgstr "From mint"
 
 #: src/pages/shell/temporary-chat.tsx
 msgid "Full powers. Only what it learns is kept."
@@ -3308,6 +3372,10 @@ msgstr "Input counts new tokens. Total tokens also include reused input. Costs a
 msgid "Inputs"
 msgstr "Inputs"
 
+#: src/components/integrations/ArcMarket.tsx
+msgid "Inspect candle"
+msgstr "Inspect candle"
+
 #: src/components/SidebarFooter.tsx
 msgid "Install update"
 msgstr "Install update"
@@ -3434,6 +3502,10 @@ msgstr "Last check {0}: no changes"
 msgid "Later"
 msgstr "Later"
 
+#: src/components/integrations/ArcMarket.tsx
+msgid "Latest"
+msgstr "Latest"
+
 #: src/pages/MessagingSettingsPanel.tsx
 msgid "Leave"
 msgstr "Leave"
@@ -3512,6 +3584,14 @@ msgstr "Loading activity…"
 msgid "Loading integrations…"
 msgstr "Loading integrations…"
 
+#: src/components/integrations/ArcMarket.tsx
+msgid "Loading market data…"
+msgstr "Loading market data…"
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Loading markets…"
+msgstr "Loading markets…"
+
 #: src/pages/MemorySettingsOverlay.tsx
 msgid "Loading memory settings…"
 msgstr "Loading memory settings…"
@@ -3560,6 +3640,10 @@ msgstr "Local computer access requires the latest desktop app."
 #: src/components/SidebarFooter.tsx
 msgid "Log out"
 msgstr "Log out"
+
+#: src/components/integrations/ArcMarket.tsx
+msgid "Long"
+msgstr "Long"
 
 #: src/pages/shell/agent-import.tsx
 msgid "Looks like it contains a key"
@@ -3631,9 +3715,29 @@ msgstr "Mark as Unread"
 msgid "Markdown table"
 msgstr "Markdown table"
 
+#: src/components/integrations/ArcMarket.tsx
+msgid "Market chart"
+msgstr "Market chart"
+
+#: src/components/integrations/ArcMarket.tsx
+msgid "Market data may be stale."
+msgstr "Market data may be stale."
+
+#: src/components/integrations/ArcMarket.tsx
+msgid "Market data unavailable."
+msgstr "Market data unavailable."
+
 #: src/pages/PluginsOverlay.tsx
 msgid "Marketing"
 msgstr "Marketing"
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Markets unavailable."
+msgstr "Markets unavailable."
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Match this request ID in Arc:"
+msgstr "Match this request ID in Arc:"
 
 #: src/pages/model-settings/compatible-model-fields.tsx
 #: src/pages/Onboarding.tsx
@@ -4095,6 +4199,10 @@ msgstr "No bots"
 msgid "No bots match"
 msgstr "No bots match"
 
+#: src/components/integrations/ArcMarket.tsx
+msgid "No candles available."
+msgstr "No candles available."
+
 #: src/components/NotificationSettings.tsx
 msgid "No device took it. Turn notifications off and on again."
 msgstr "No device took it. Turn notifications off and on again."
@@ -4138,6 +4246,10 @@ msgstr "No models listed."
 msgid "No OpenClaw, Hermes or agent document found."
 msgstr "No OpenClaw, Hermes or agent document found."
 
+#: src/components/integrations/ArcConnection.tsx
+msgid "No pending drafts."
+msgstr "No pending drafts."
+
 #: src/components/integrations/IntegrationSetup.tsx
 msgid "No remote MCP servers found"
 msgstr "No remote MCP servers found"
@@ -4146,6 +4258,7 @@ msgstr "No remote MCP servers found"
 msgid "No reply"
 msgstr "No reply"
 
+#: src/components/integrations/ArcConnection.tsx
 #: src/pages/model-settings/providers-section.tsx
 #: src/pages/PluginsOverlay.tsx
 #: src/pages/shell/command-palette.tsx
@@ -4201,6 +4314,10 @@ msgstr "Not added: {0}"
 #: src/components/McpServerHealthLine.tsx
 msgid "Not checked yet"
 msgstr "Not checked yet"
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Not connected to Arc"
+msgstr "Not connected to Arc"
 
 #: src/pages/shell/agent-import.tsx
 msgid "Not imported"
@@ -4369,6 +4486,14 @@ msgstr "Open {name}"
 msgid "Open <0>{0}</0> and enter this code:"
 msgstr "Open <0>{0}</0> and enter this code:"
 
+#: src/components/integrations/ArcConnection.tsx
+msgid "Open Arc"
+msgstr "Open Arc"
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Open Arc in a new tab"
+msgstr "Open Arc in a new tab"
+
 #: src/pages/shell/chat-header.tsx
 msgid "Open call"
 msgstr "Open call"
@@ -4448,6 +4573,10 @@ msgstr "Other model…"
 #: src/components/dashboard/AgentDashboard.tsx
 msgid "Other usage (setup, removed agents): {0} · {1} tokens"
 msgstr "Other usage (setup, removed agents): {0} · {1} tokens"
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Outcome"
+msgstr "Outcome"
 
 #: src/pages/AccountSettingsOverlay.tsx
 msgid "Output"
@@ -4539,9 +4668,26 @@ msgstr "Paused"
 msgid "Pending"
 msgstr "Pending"
 
+#: src/components/integrations/ArcConnection.tsx
+msgid "Pending drafts"
+msgstr "Pending drafts"
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Pending drafts unavailable."
+msgstr "Pending drafts unavailable."
+
+#: src/components/integrations/ArcConnection.tsx
 #: src/pages/shell/bot-panel.tsx
 msgid "Permissions"
 msgstr "Permissions"
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Permissions apply only to this agent. It cannot sign or execute transactions."
+msgstr "Permissions apply only to this agent. It cannot sign or execute transactions."
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Perpetual market"
+msgstr "Perpetual market"
 
 #: src/pages/shell/agent-import.tsx
 msgid "Persona"
@@ -4630,6 +4776,14 @@ msgstr "Post \"No changes\" in chat"
 msgid "POST to"
 msgstr "POST to"
 
+#: src/components/integrations/ArcConnection.tsx
+msgid "Prediction market"
+msgstr "Prediction market"
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Prediction markets · YES price"
+msgstr "Prediction markets · YES price"
+
 #: src/pages/AccountSettingsOverlay.tsx
 msgid "Preferences"
 msgstr "Preferences"
@@ -4684,6 +4838,22 @@ msgstr "Project settings"
 msgid "Projects"
 msgstr "Projects"
 
+#: src/components/integrations/ArcConnection.tsx
+msgid "Propose perpetual trades"
+msgstr "Propose perpetual trades"
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Propose prediction market trades"
+msgstr "Propose prediction market trades"
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Propose swaps"
+msgstr "Propose swaps"
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Propose transfers"
+msgstr "Propose transfers"
+
 #: src/components/teach/TeachRecordingChrome.tsx
 msgid "Protected input"
 msgstr "Protected input"
@@ -4722,9 +4892,17 @@ msgstr "React"
 msgid "Reactions"
 msgstr "Reactions"
 
+#: src/components/integrations/ArcConnection.tsx
+msgid "Read balances, USD values, transaction history, positions and unrealized P/L"
+msgstr "Read balances, USD values, transaction history, positions and unrealized P/L"
+
 #: src/pages/shell/bot-panel.tsx
 msgid "Read replies aloud"
 msgstr "Read replies aloud"
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Read wallet"
+msgstr "Read wallet"
 
 #: src/pages/shell/import-status.ts
 msgid "Ready"
@@ -4750,6 +4928,10 @@ msgstr "Recall only"
 #: src/pages/ActivityList.tsx
 msgid "Recent"
 msgstr "Recent"
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Recipient"
+msgstr "Recipient"
 
 #: src/pages/PluginsOverlay.tsx
 msgid "Recommended"
@@ -4862,6 +5044,10 @@ msgstr "Reject {0}"
 #: src/pages/PluginSubmissionsPanel.tsx
 msgid "Rejected"
 msgstr "Rejected"
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Rejected in Arc"
+msgstr "Rejected in Arc"
 
 #: src/pages/PluginSubmissionsPanel.tsx
 msgid "Rejecting…"
@@ -5083,6 +5269,8 @@ msgid "Restoring your workspace"
 msgstr "Restoring your workspace"
 
 #: src/components/AccountAccess.tsx
+#: src/components/integrations/ArcConnection.tsx
+#: src/components/integrations/ArcMarket.tsx
 #: src/components/integrations/plugin-marketplace.tsx
 #: src/components/integrations/skills-dialog.tsx
 #: src/components/PasskeySettings.tsx
@@ -5489,6 +5677,10 @@ msgstr "Shape"
 msgid "shares the Team workspace on {server}"
 msgstr "shares the Team workspace on {server}"
 
+#: src/components/integrations/ArcMarket.tsx
+msgid "Short"
+msgstr "Short"
+
 #: src/components/dashboard/AgentDashboard.tsx
 #: src/components/VaultSettings.tsx
 msgid "Show"
@@ -5527,6 +5719,14 @@ msgstr "Show tool activity"
 #: src/components/call/VoiceChatCard.tsx
 msgid "Show transcript"
 msgstr "Show transcript"
+
+#: src/components/integrations/ArcMarket.tsx
+msgid "Shown period"
+msgstr "Shown period"
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Side"
+msgstr "Side"
 
 #: src/pages/AccountSettingsOverlay.tsx
 msgid "Sidebar density"
@@ -5581,9 +5781,17 @@ msgstr "Sign up"
 msgid "Sign-in cancelled. Try again."
 msgstr "Sign-in cancelled. Try again."
 
+#: src/components/integrations/ArcConnection.tsx
+msgid "Signed in Arc · No transaction sent"
+msgstr "Signed in Arc · No transaction sent"
+
 #: src/components/VaultSettings.tsx
 msgid "Site"
 msgstr "Site"
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Size (USD)"
+msgstr "Size (USD)"
 
 #. placeholder {0}: skill.name
 #: src/pages/shell/composer.tsx
@@ -5639,6 +5847,10 @@ msgstr "Slack not enabled"
 #: src/components/composer/HoldToTalk.tsx
 msgid "Slide up to lock"
 msgstr "Slide up to lock"
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Slippage"
+msgstr "Slippage"
 
 #: src/components/integrations/skills-dialog.tsx
 #: src/pages/PluginsOverlay.tsx
@@ -5716,6 +5928,10 @@ msgstr "Spend"
 #: src/components/dashboard/AgentDashboard.tsx
 msgid "Spent · 30 days"
 msgstr "Spent · 30 days"
+
+#: src/components/integrations/ArcMarket.tsx
+msgid "Spot"
+msgstr "Spot"
 
 #: src/components/AccountAccess.tsx
 msgid "SSO"
@@ -5808,6 +6024,10 @@ msgstr "subagent"
 msgid "Submit"
 msgstr "Submit"
 
+#: src/components/integrations/ArcConnection.tsx
+msgid "Submitted · Confirmation pending"
+msgstr "Submitted · Confirmation pending"
+
 #: src/lib/cron.ts
 msgid "Sunday"
 msgstr "Sunday"
@@ -5821,6 +6041,10 @@ msgstr "Supports images"
 #: src/pages/Onboarding.tsx
 msgid "Supports thinking"
 msgstr "Supports thinking"
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Swap amount"
+msgstr "Swap amount"
 
 #: src/pages/model-settings/space-bots-model.tsx
 msgid "Switch"
@@ -6193,6 +6417,10 @@ msgstr "To {0}"
 msgid "To do"
 msgstr "To do"
 
+#: src/components/integrations/ArcConnection.tsx
+msgid "To mint"
+msgstr "To mint"
+
 #: src/pages/shell/bot-picker.tsx
 msgid "To:"
 msgstr "To:"
@@ -6202,6 +6430,10 @@ msgstr "To:"
 #: src/pages/shell/chat-context.tsx
 msgid "Today"
 msgstr "Today"
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Token mint"
+msgstr "Token mint"
 
 #: src/components/dashboard/AgentDashboard.tsx
 msgid "Tokens"
@@ -6259,6 +6491,10 @@ msgstr "Transcription request timed out."
 #: src/lib/dictation.ts
 msgid "Transcription response is too large."
 msgstr "Transcription response is too large."
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Transfer"
+msgstr "Transfer"
 
 #: src/pages/ExternalConversationSettings.tsx
 msgid "Treat like a person"
@@ -6322,6 +6558,10 @@ msgstr "Type your answer"
 msgid "Unassigned"
 msgstr "Unassigned"
 
+#: src/components/integrations/ArcConnection.tsx
+msgid "Unavailable"
+msgstr "Unavailable"
+
 #: src/components/AskCard.tsx
 msgid "Undo"
 msgstr "Undo"
@@ -6379,6 +6619,11 @@ msgstr "Update instructions?"
 #: src/components/ComputerUpdateProgress.tsx
 msgid "Update progress"
 msgstr "Update progress"
+
+#. placeholder {0}: new Date(query.dataUpdatedAt).toLocaleTimeString()
+#: src/components/integrations/ArcMarket.tsx
+msgid "Updated {0}"
+msgstr "Updated {0}"
 
 #: src/components/VaultSettings.tsx
 msgid "Updated {updated}"
@@ -6510,6 +6755,14 @@ msgstr "Value"
 msgid "Vault"
 msgstr "Vault"
 
+#: src/components/integrations/ArcMarket.tsx
+msgid "Venue"
+msgstr "Venue"
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Verified tokens"
+msgstr "Verified tokens"
+
 #: src/pages/PluginsOverlay.tsx
 msgid "Verify and add"
 msgstr "Verify and add"
@@ -6526,6 +6779,10 @@ msgstr "Version"
 msgid "View all"
 msgstr "View all"
 
+#: src/components/integrations/ArcConnection.tsx
+msgid "View on Solana Explorer"
+msgstr "View on Solana Explorer"
+
 #: src/components/integrations/plugin-marketplace.tsx
 msgid "View source"
 msgstr "View source"
@@ -6541,9 +6798,17 @@ msgstr "Voice"
 msgid "Voice request timed out."
 msgstr "Voice request timed out."
 
+#: src/components/integrations/ArcMarket.tsx
+msgid "Volume"
+msgstr "Volume"
+
 #: src/lib/model-connection-preflight.ts
 msgid "Wait a moment and test again."
 msgstr "Wait a moment and test again."
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Waiting for approval."
+msgstr "Waiting for approval."
 
 #: src/lib/roster-status.ts
 msgid "Waiting in line…"

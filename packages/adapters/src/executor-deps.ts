@@ -50,12 +50,17 @@ export interface ExecutorDeps {
     agentId: string,
     draft: import("@saygoru/contracts").ArcProposalInput,
   ) => Promise<unknown>;
-  readArcFinance?: (
+  readArcDiscovery?: (
     deps: { prisma: PrismaClient; secrets: SecretStore },
     actor: Actor,
     agentId: string,
   ) => Promise<unknown>;
-  readArcDiscovery?: ExecutorDeps["readArcFinance"];
+  readArcFinance?: (
+    deps: { prisma: PrismaClient; secrets: SecretStore },
+    actor: Actor,
+    agentId: string,
+    page?: import("@saygoru/contracts").ArcFinanceInput,
+  ) => Promise<unknown>;
   readArcMarket?: (
     deps: { prisma: PrismaClient; secrets: SecretStore },
     actor: Actor,

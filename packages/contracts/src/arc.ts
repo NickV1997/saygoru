@@ -27,6 +27,10 @@ const session = grant.extend({
     .max(4096),
 });
 const binding = pair.extend({
+  pollProof: z
+    .string()
+    .regex(/^[a-f0-9]{64}$/)
+    .optional(),
   origin: z.string(),
   scopes,
   session: session.optional(),
@@ -55,13 +59,28 @@ const decimal = z
   .max(280)
   .regex(/^\d+(?:\.\d+)?$/);
 const label = z.string().regex(/^[a-zA-Z0-9._:$-]{1,64}$/);
+const financeSection = z.enum(["holdings", "transactions", "positions"]);
+const signature = z.string().regex(/^[1-9A-HJ-NP-Za-km-z]{64,88}$/);
+export const ArcFinanceInput = z.strictObject({
+  section: financeSection.optional(),
+  limit: z.number().int().min(1).max(50).optional(),
+  offset: z.number().int().min(0).max(999999).optional(),
+  before: signature.optional(),
+}).refine(({ section, limit, offset, before }) =>
+  !section ? limit === undefined && offset === undefined && before === undefined
+    : section === "transactions" ? offset === undefined : before === undefined,
+);
+export type ArcFinanceInput = z.infer<typeof ArcFinanceInput>;
+
 export const arcSnapshot = z.object({
+  next: z.partialRecord(financeSection, ArcFinanceInput).optional(),
   asOf: z.string().datetime(),
-  truncated: z.array(z.enum(["holdings", "transactions", "positions"])).max(3),
+  truncated: z.array(financeSection).max(3),
   holdings: z
     .array(
       z.object({
         mint: z.string().regex(/^[1-9A-HJ-NP-Za-km-z]{32,44}$/),
+        isNative: z.boolean().optional(),
         symbol: label.catch("UNKNOWN"),
         amount: decimal,
         usd: z.number().nonnegative().nullable(),
@@ -72,7 +91,7 @@ export const arcSnapshot = z.object({
   transactions: z
     .array(
       z.object({
-        signature: z.string().regex(/^[1-9A-HJ-NP-Za-km-z]{64,88}$/),
+        signature,
         timestamp: z.number().nullable(),
         kind: label.catch("UNKNOWN"),
       }),

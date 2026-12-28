@@ -54,7 +54,11 @@ import { queryOptions, skipToken, useQuery, useQueryClient } from "@tanstack/rea
 import { ChevronDown, ChevronLeft, ChevronRight, Plus, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArcConnection, useArcStatus } from "../components/integrations/ArcConnection";
+import {
+  ArcAgentPicker,
+  ArcConnection,
+  useArcStatus,
+} from "../components/integrations/ArcConnection";
 import { IntegrationSetup } from "../components/integrations/IntegrationSetup";
 import type {
   ManagedAppLink,
@@ -148,6 +152,8 @@ export function PluginsOverlay({
   onOpenMcp,
   onAskWizard,
   activeBotId,
+  arcAgents,
+  onNewBot,
 }: {
   onConnectedAppsChange?: (apps: ReturnType<typeof connectedAppMarks>) => void;
   onClose: () => void;
@@ -155,6 +161,8 @@ export function PluginsOverlay({
   /** Connect through a chat with the Wizard, which walks the member through the app they picked. */
   onAskWizard?: (app?: string, pluginInstallId?: string) => void;
   activeBotId?: string;
+  arcAgents: readonly { id: string; name: string }[];
+  onNewBot: () => void;
 }) {
   const { t } = useLingui();
   const [query, setQuery] = useState("");
@@ -222,24 +230,27 @@ export function PluginsOverlay({
   });
   const integrations = useQuery(integrationsOptions);
   const catalogLoaded = integrations.data !== undefined;
-  const loading = !catalogLoaded && integrations.isFetching;
-  const arc = useArcStatus(activeBotId);
-  // Arc grants belong to a single agent, never the shared integrations cache.
-  const catalog = useMemo(() => {
-    const items = integrations.data?.catalog ?? NO_CATALOG;
-    if (!activeBotId || (!arc.isError && !arc.data?.enabled)) return items;
-    const result = [...items];
-    const plaid = items.findIndex((item) => item.connectorId === "plaid");
-    result.splice(plaid + 1, 0, {
+  // A Wizard or group is not a valid grant target. Never silently pick another bot.
+  const [selectedAgent, setSelectedAgent] = useState<string>();
+  const arcAgentId = arcAgents.find((bot) => bot.id === (selectedAgent ?? activeBotId))?.id;
+  const arc = useArcStatus(arcAgentId);
+  // Arc is local to this overlay and does not depend on the external catalog.
+  const arcItem = useMemo<ConnectionCatalogItem | null>(() => {
+    if (arc.data && !arc.data.enabled) return null;
+    return {
       connectorId: "arc",
       slug: "arc",
       name: "Arc",
       logo: null,
       noAuth: false,
       connected: arc.data?.connected ?? false,
-    });
-    return result;
-  }, [integrations.data, activeBotId, arc.isError, arc.data]);
+    };
+  }, [arc.data]);
+  const loading = !catalogLoaded && integrations.isFetching && !arcItem;
+  const catalog = useMemo(() => {
+    const items = integrations.data?.catalog ?? NO_CATALOG;
+    return arcItem ? [arcItem, ...items] : items;
+  }, [integrations.data, arcItem]);
   const connections = integrations.data?.connections ?? NO_CONNECTIONS;
   const sources = integrations.data?.sources ?? NO_SOURCES;
   const pluginInstalls = integrations.data?.plugins ?? NO_SOURCES;
@@ -325,7 +336,14 @@ export function PluginsOverlay({
   const featuredTiles = useMemo(() => buildFeaturedConnectorTiles(catalog), [catalog]);
   const showFeatured = !query.trim();
 
-  const visible = useMemo(() => filterConnectionCatalogItems(catalog, query), [catalog, query]);
+  const visible = useMemo(
+    () =>
+      filterConnectionCatalogItems(
+        showFeatured ? catalog.filter((item) => item !== arcItem) : catalog,
+        query,
+      ),
+    [catalog, query, showFeatured, arcItem],
+  );
   // Apps whose name starts with the query come before plugins; mid-word matches trail them.
   const strongMatches = showFeatured
     ? []
@@ -1761,10 +1779,21 @@ export function PluginsOverlay({
               onChanged={refresh}
             />
           ) : detailItem ? (
-            detailItem.connectorId === "arc" && activeBotId ? (
+            detailItem.connectorId === "arc" ? (
               <div className="space-y-5">
                 {renderViewTitle("Arc", closeDetail)}
-                <ArcConnection key={activeBotId} agentId={activeBotId} status={arc} />
+                <ArcAgentPicker
+                  agents={arcAgents}
+                  agentId={arcAgentId}
+                  onSelect={setSelectedAgent}
+                  onNewBot={onNewBot}
+                />
+                {arcAgentId &&
+                  (arc.isPending ? (
+                    <Spinner aria-label={t`Loading…`} />
+                  ) : (
+                    <ArcConnection key={arcAgentId} agentId={arcAgentId} status={arc} />
+                  ))}
               </div>
             ) : (
               renderDetail(detailItem)
@@ -1781,7 +1810,7 @@ export function PluginsOverlay({
             renderBrowseMcp()
           ) : (
             <>
-              {catalogLoaded && showFeatured && !category ? (
+              {(catalogLoaded || arcItem) && showFeatured && !category ? (
                 <div className="mb-6" data-testid="featured-connectors">
                   {catalog.length === 0 ? (
                     plugins.length ? null : (
@@ -1791,39 +1820,41 @@ export function PluginsOverlay({
                     )
                   ) : (
                     <div className="grid grid-cols-2 gap-2">
-                      {featuredTiles.map((tile) => {
-                        const item = tile.item;
-                        const key = item ? catalogItemKey(item) : tile.id;
-                        const disabled = tile.missing || !item;
-                        if (item && !tile.missing) {
-                          // Featured is the stable hit target for connection-tile-* in E2E.
-                          return renderCatalogTile(item, tile.label, item.logo, {
-                            tileTestId: true,
-                          });
-                        }
-                        return (
-                          <div
-                            key={key}
-                            className={`flex min-w-0 items-center gap-3 rounded-xl px-2.5 py-2 ${
-                              disabled ? "opacity-70" : ""
-                            }`}
-                          >
-                            <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-accent text-sm font-semibold text-foreground">
-                              {tile.label[0]}
-                            </div>
-                            <div className="min-w-0 flex-1">
-                              <div className="truncate text-[15px] font-medium text-foreground">
-                                {tile.label}
+                      {arcItem && renderCatalogTile(arcItem, arcItem.name)}
+                      {catalogLoaded &&
+                        featuredTiles.map((tile) => {
+                          const item = tile.item;
+                          const key = item ? catalogItemKey(item) : tile.id;
+                          const disabled = tile.missing || !item;
+                          if (item && !tile.missing) {
+                            // Featured is the stable hit target for connection-tile-* in E2E.
+                            return renderCatalogTile(item, tile.label, item.logo, {
+                              tileTestId: true,
+                            });
+                          }
+                          return (
+                            <div
+                              key={key}
+                              className={`flex min-w-0 items-center gap-3 rounded-xl px-2.5 py-2 ${
+                                disabled ? "opacity-70" : ""
+                              }`}
+                            >
+                              <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-accent text-sm font-semibold text-foreground">
+                                {tile.label[0]}
                               </div>
-                              {disabled ? (
-                                <div className="truncate text-[12.5px] text-muted-foreground">
-                                  <Trans>Not in the plugin catalog</Trans>
+                              <div className="min-w-0 flex-1">
+                                <div className="truncate text-[15px] font-medium text-foreground">
+                                  {tile.label}
                                 </div>
-                              ) : null}
+                                {disabled ? (
+                                  <div className="truncate text-[12.5px] text-muted-foreground">
+                                    <Trans>Not in the plugin catalog</Trans>
+                                  </div>
+                                ) : null}
+                              </div>
                             </div>
-                          </div>
-                        );
-                      })}
+                          );
+                        })}
                     </div>
                   )}
                 </div>

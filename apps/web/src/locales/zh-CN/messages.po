@@ -762,6 +762,10 @@ msgstr "始终允许"
 msgid "Always open {site}"
 msgstr "始终打开 {site}"
 
+#: src/components/integrations/ArcConnection.tsx
+msgid "Amount (USD)"
+msgstr ""
+
 #: src/lib/model-connection-preflight.ts
 msgid "An API key is stored for this provider, not a subscription sign-in."
 msgstr "此提供方存储的是 API 密钥，不是订阅登录。"
@@ -885,6 +889,18 @@ msgstr "正在批准…"
 msgid "Apps"
 msgstr "应用"
 
+#: src/components/integrations/ArcConnection.tsx
+msgid "Arc approval failed or expired. Try again."
+msgstr ""
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Arc approval timed out. Try again."
+msgstr ""
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Arc review unavailable."
+msgstr ""
+
 #: src/pages/BotContextMenu.tsx
 msgid "Archive"
 msgstr "归档"
@@ -913,6 +929,10 @@ msgstr "询问"
 #: src/pages/shell/computer-panel.tsx
 msgid "Asleep"
 msgstr "休眠中"
+
+#: src/components/integrations/ArcMarket.tsx
+msgid "Asset"
+msgstr ""
 
 #. placeholder {0}: preset.time
 #: src/lib/cron.ts
@@ -1195,6 +1215,10 @@ msgstr "已取消"
 #: src/pages/ActivityList.tsx
 msgid "Cancelled"
 msgstr "已取消"
+
+#: src/components/integrations/ArcMarket.tsx
+msgid "Candlesticks and volume"
+msgstr ""
 
 #: src/pages/Artifacts.tsx
 msgid "Card view"
@@ -1583,6 +1607,10 @@ msgstr "确认移除"
 msgid "Confirm the URL is reachable from this browser session, then test again."
 msgstr "请确认此浏览器会话可以访问该 URL，然后重新测试。"
 
+#: src/components/integrations/ArcConnection.tsx
+msgid "Confirmed"
+msgstr ""
+
 #: src/components/integrations/IntegrationSetup.tsx
 #: src/components/integrations/plugin-marketplace.tsx
 #: src/pages/memory-providers/HonchoSettingsForm.tsx
@@ -1623,6 +1651,10 @@ msgstr "连接 API 密钥"
 msgid "Connect apps"
 msgstr "连接应用"
 
+#: src/components/integrations/ArcConnection.tsx
+msgid "Connect Arc"
+msgstr ""
+
 #: src/components/ComputerDeviceSettings.tsx
 msgid "Connect computer"
 msgstr ""
@@ -1662,6 +1694,10 @@ msgstr "已连接"
 #: src/pages/VoiceSettingsOverlay.tsx
 msgid "Connected {0}."
 msgstr "已连接 {0}。"
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Connected to Arc"
+msgstr ""
 
 #: src/components/integrations/plugin-marketplace.tsx
 #: src/pages/McpServersOverlay.tsx
@@ -1799,6 +1835,10 @@ msgstr "无法修改密码"
 #: src/components/integrations/space-availability.tsx
 msgid "Could not change where this is available"
 msgstr "无法更改可用的工作区"
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Could not check Arc status."
+msgstr ""
 
 #: src/lib/model-connection-preflight.ts
 msgid "Could not check stored credentials."
@@ -2276,6 +2316,10 @@ msgstr "无法更新姓名"
 msgid "Could not update reaction"
 msgstr "无法更新反应"
 
+#: src/components/integrations/ArcConnection.tsx
+msgid "Could not update the Arc connection. Try again."
+msgstr ""
+
 #: src/components/ComputersUnavailableHint.tsx
 msgid "Could not verify computer setup ({failureMessage}). Fix the connection, then check again."
 msgstr "无法确认电脑是否就绪（{failureMessage}）。请修复连接后再检查一次。"
@@ -2611,6 +2655,7 @@ msgstr "已禁用"
 msgid "Discard recording"
 msgstr "丢弃录音"
 
+#: src/components/integrations/ArcConnection.tsx
 #: src/pages/McpServersOverlay.tsx
 #: src/pages/MemorySettingsOverlay.tsx
 #: src/pages/MessagingSettingsPanel.tsx
@@ -2805,6 +2850,10 @@ msgstr "请输入 1 到 1000 之间的整数作为图像限制。"
 msgid "Enter an API key before testing."
 msgstr "测试前请输入 API 密钥。"
 
+#: src/components/integrations/ArcMarket.tsx
+msgid "Entry"
+msgstr ""
+
 #: src/pages/McpServersOverlay.tsx
 msgid "Environment variables"
 msgstr "环境变量"
@@ -2898,6 +2947,16 @@ msgstr "展开表格"
 msgid "expired"
 msgstr "已过期"
 
+#. placeholder {0}: new Date(data.expiresAt).toLocaleString()
+#. placeholder {0}: new Date(expiresAt).toLocaleString()
+#: src/components/integrations/ArcConnection.tsx
+msgid "Expires {0}"
+msgstr ""
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Explore markets"
+msgstr ""
+
 #: src/components/AccountDataSettings.tsx
 #: src/pages/shell/bot-panel.tsx
 msgid "Export"
@@ -2934,6 +2993,7 @@ msgstr "极高"
 msgid "failed"
 msgstr "失败"
 
+#: src/components/integrations/ArcConnection.tsx
 #: src/components/SubagentCard.tsx
 #: src/pages/ActivityList.tsx
 msgid "Failed"
@@ -3051,6 +3111,10 @@ msgstr "从 {0}"
 #: src/pages/PluginsOverlay.tsx
 msgid "From GitHub"
 msgstr "来自 GitHub"
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "From mint"
+msgstr ""
 
 #: src/pages/shell/temporary-chat.tsx
 msgid "Full powers. Only what it learns is kept."
@@ -3308,6 +3372,10 @@ msgstr ""
 msgid "Inputs"
 msgstr "输入"
 
+#: src/components/integrations/ArcMarket.tsx
+msgid "Inspect candle"
+msgstr ""
+
 #: src/components/SidebarFooter.tsx
 msgid "Install update"
 msgstr "安装更新"
@@ -3434,6 +3502,10 @@ msgstr "上次检查 {0}：无变化"
 msgid "Later"
 msgstr "稍后"
 
+#: src/components/integrations/ArcMarket.tsx
+msgid "Latest"
+msgstr ""
+
 #: src/pages/MessagingSettingsPanel.tsx
 msgid "Leave"
 msgstr "退出"
@@ -3512,6 +3584,14 @@ msgstr "正在加载动态…"
 msgid "Loading integrations…"
 msgstr "正在加载集成…"
 
+#: src/components/integrations/ArcMarket.tsx
+msgid "Loading market data…"
+msgstr ""
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Loading markets…"
+msgstr ""
+
 #: src/pages/MemorySettingsOverlay.tsx
 msgid "Loading memory settings…"
 msgstr "正在加载记忆设置…"
@@ -3560,6 +3640,10 @@ msgstr "访问本机电脑需要最新版桌面应用。"
 #: src/components/SidebarFooter.tsx
 msgid "Log out"
 msgstr "退出登录"
+
+#: src/components/integrations/ArcMarket.tsx
+msgid "Long"
+msgstr ""
 
 #: src/pages/shell/agent-import.tsx
 msgid "Looks like it contains a key"
@@ -3631,9 +3715,29 @@ msgstr "标为未读"
 msgid "Markdown table"
 msgstr "Markdown 表格"
 
+#: src/components/integrations/ArcMarket.tsx
+msgid "Market chart"
+msgstr ""
+
+#: src/components/integrations/ArcMarket.tsx
+msgid "Market data may be stale."
+msgstr ""
+
+#: src/components/integrations/ArcMarket.tsx
+msgid "Market data unavailable."
+msgstr ""
+
 #: src/pages/PluginsOverlay.tsx
 msgid "Marketing"
 msgstr "营销"
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Markets unavailable."
+msgstr ""
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Match this request ID in Arc:"
+msgstr ""
 
 #: src/pages/model-settings/compatible-model-fields.tsx
 #: src/pages/Onboarding.tsx
@@ -4095,6 +4199,10 @@ msgstr ""
 msgid "No bots match"
 msgstr "没有匹配的 Bot"
 
+#: src/components/integrations/ArcMarket.tsx
+msgid "No candles available."
+msgstr ""
+
 #: src/components/NotificationSettings.tsx
 msgid "No device took it. Turn notifications off and on again."
 msgstr ""
@@ -4138,6 +4246,10 @@ msgstr "未列出模型。"
 msgid "No OpenClaw, Hermes or agent document found."
 msgstr "未找到 OpenClaw、Hermes 或 Agent 文档。"
 
+#: src/components/integrations/ArcConnection.tsx
+msgid "No pending drafts."
+msgstr ""
+
 #: src/components/integrations/IntegrationSetup.tsx
 msgid "No remote MCP servers found"
 msgstr "没有找到远程 MCP 服务器"
@@ -4146,6 +4258,7 @@ msgstr "没有找到远程 MCP 服务器"
 msgid "No reply"
 msgstr "未回复"
 
+#: src/components/integrations/ArcConnection.tsx
 #: src/pages/model-settings/providers-section.tsx
 #: src/pages/PluginsOverlay.tsx
 #: src/pages/shell/command-palette.tsx
@@ -4201,6 +4314,10 @@ msgstr "未添加：{0}"
 #: src/components/McpServerHealthLine.tsx
 msgid "Not checked yet"
 msgstr "尚未检查"
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Not connected to Arc"
+msgstr ""
 
 #: src/pages/shell/agent-import.tsx
 msgid "Not imported"
@@ -4369,6 +4486,14 @@ msgstr "打开 {name}"
 msgid "Open <0>{0}</0> and enter this code:"
 msgstr "打开 <0>{0}</0>，输入这个验证码："
 
+#: src/components/integrations/ArcConnection.tsx
+msgid "Open Arc"
+msgstr ""
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Open Arc in a new tab"
+msgstr ""
+
 #: src/pages/shell/chat-header.tsx
 msgid "Open call"
 msgstr "打开通话"
@@ -4447,6 +4572,10 @@ msgstr "其他模型…"
 #. placeholder {1}: formatTokens(otherUsage.tokens)
 #: src/components/dashboard/AgentDashboard.tsx
 msgid "Other usage (setup, removed agents): {0} · {1} tokens"
+msgstr ""
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Outcome"
 msgstr ""
 
 #: src/pages/AccountSettingsOverlay.tsx
@@ -4539,9 +4668,26 @@ msgstr "已暂停"
 msgid "Pending"
 msgstr "待处理"
 
+#: src/components/integrations/ArcConnection.tsx
+msgid "Pending drafts"
+msgstr ""
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Pending drafts unavailable."
+msgstr ""
+
+#: src/components/integrations/ArcConnection.tsx
 #: src/pages/shell/bot-panel.tsx
 msgid "Permissions"
 msgstr "权限"
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Permissions apply only to this agent. It cannot sign or execute transactions."
+msgstr ""
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Perpetual market"
+msgstr ""
 
 #: src/pages/shell/agent-import.tsx
 msgid "Persona"
@@ -4630,6 +4776,14 @@ msgstr "在聊天中发布“无变化”"
 msgid "POST to"
 msgstr "POST 到"
 
+#: src/components/integrations/ArcConnection.tsx
+msgid "Prediction market"
+msgstr ""
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Prediction markets · YES price"
+msgstr ""
+
 #: src/pages/AccountSettingsOverlay.tsx
 msgid "Preferences"
 msgstr "偏好设置"
@@ -4684,6 +4838,22 @@ msgstr ""
 msgid "Projects"
 msgstr ""
 
+#: src/components/integrations/ArcConnection.tsx
+msgid "Propose perpetual trades"
+msgstr ""
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Propose prediction market trades"
+msgstr ""
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Propose swaps"
+msgstr ""
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Propose transfers"
+msgstr ""
+
 #: src/components/teach/TeachRecordingChrome.tsx
 msgid "Protected input"
 msgstr "受保护输入"
@@ -4722,9 +4892,17 @@ msgstr "回应"
 msgid "Reactions"
 msgstr "表情回应"
 
+#: src/components/integrations/ArcConnection.tsx
+msgid "Read balances, USD values, transaction history, positions and unrealized P/L"
+msgstr ""
+
 #: src/pages/shell/bot-panel.tsx
 msgid "Read replies aloud"
 msgstr "朗读回复"
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Read wallet"
+msgstr ""
 
 #: src/pages/shell/import-status.ts
 msgid "Ready"
@@ -4750,6 +4928,10 @@ msgstr "只读取"
 #: src/pages/ActivityList.tsx
 msgid "Recent"
 msgstr "最近"
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Recipient"
+msgstr ""
 
 #: src/pages/PluginsOverlay.tsx
 msgid "Recommended"
@@ -4862,6 +5044,10 @@ msgstr "拒绝 {0}"
 #: src/pages/PluginSubmissionsPanel.tsx
 msgid "Rejected"
 msgstr "已拒绝"
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Rejected in Arc"
+msgstr ""
 
 #: src/pages/PluginSubmissionsPanel.tsx
 msgid "Rejecting…"
@@ -5083,6 +5269,8 @@ msgid "Restoring your workspace"
 msgstr "正在恢复工作区"
 
 #: src/components/AccountAccess.tsx
+#: src/components/integrations/ArcConnection.tsx
+#: src/components/integrations/ArcMarket.tsx
 #: src/components/integrations/plugin-marketplace.tsx
 #: src/components/integrations/skills-dialog.tsx
 #: src/components/PasskeySettings.tsx
@@ -5489,6 +5677,10 @@ msgstr "形状"
 msgid "shares the Team workspace on {server}"
 msgstr ""
 
+#: src/components/integrations/ArcMarket.tsx
+msgid "Short"
+msgstr ""
+
 #: src/components/dashboard/AgentDashboard.tsx
 #: src/components/VaultSettings.tsx
 msgid "Show"
@@ -5527,6 +5719,14 @@ msgstr "显示工具活动"
 #: src/components/call/VoiceChatCard.tsx
 msgid "Show transcript"
 msgstr "显示文字记录"
+
+#: src/components/integrations/ArcMarket.tsx
+msgid "Shown period"
+msgstr ""
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Side"
+msgstr ""
 
 #: src/pages/AccountSettingsOverlay.tsx
 msgid "Sidebar density"
@@ -5581,9 +5781,17 @@ msgstr "注册"
 msgid "Sign-in cancelled. Try again."
 msgstr "登录已取消。请重试。"
 
+#: src/components/integrations/ArcConnection.tsx
+msgid "Signed in Arc · No transaction sent"
+msgstr ""
+
 #: src/components/VaultSettings.tsx
 msgid "Site"
 msgstr "网站"
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Size (USD)"
+msgstr ""
 
 #. placeholder {0}: skill.name
 #: src/pages/shell/composer.tsx
@@ -5639,6 +5847,10 @@ msgstr "未启用 Slack"
 #: src/components/composer/HoldToTalk.tsx
 msgid "Slide up to lock"
 msgstr "上滑锁定"
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Slippage"
+msgstr ""
 
 #: src/components/integrations/skills-dialog.tsx
 #: src/pages/PluginsOverlay.tsx
@@ -5715,6 +5927,10 @@ msgstr ""
 
 #: src/components/dashboard/AgentDashboard.tsx
 msgid "Spent · 30 days"
+msgstr ""
+
+#: src/components/integrations/ArcMarket.tsx
+msgid "Spot"
 msgstr ""
 
 #: src/components/AccountAccess.tsx
@@ -5808,6 +6024,10 @@ msgstr "子 Agent"
 msgid "Submit"
 msgstr "提交"
 
+#: src/components/integrations/ArcConnection.tsx
+msgid "Submitted · Confirmation pending"
+msgstr ""
+
 #: src/lib/cron.ts
 msgid "Sunday"
 msgstr "周日"
@@ -5821,6 +6041,10 @@ msgstr "支持图片"
 #: src/pages/Onboarding.tsx
 msgid "Supports thinking"
 msgstr "支持思考"
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Swap amount"
+msgstr ""
 
 #: src/pages/model-settings/space-bots-model.tsx
 msgid "Switch"
@@ -6193,6 +6417,10 @@ msgstr "到 {0}"
 msgid "To do"
 msgstr "待办"
 
+#: src/components/integrations/ArcConnection.tsx
+msgid "To mint"
+msgstr ""
+
 #: src/pages/shell/bot-picker.tsx
 msgid "To:"
 msgstr "至:"
@@ -6202,6 +6430,10 @@ msgstr "至:"
 #: src/pages/shell/chat-context.tsx
 msgid "Today"
 msgstr "今天"
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Token mint"
+msgstr ""
 
 #: src/components/dashboard/AgentDashboard.tsx
 msgid "Tokens"
@@ -6258,6 +6490,10 @@ msgstr ""
 
 #: src/lib/dictation.ts
 msgid "Transcription response is too large."
+msgstr ""
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Transfer"
 msgstr ""
 
 #: src/pages/ExternalConversationSettings.tsx
@@ -6322,6 +6558,10 @@ msgstr "输入你的回答"
 msgid "Unassigned"
 msgstr "未分配"
 
+#: src/components/integrations/ArcConnection.tsx
+msgid "Unavailable"
+msgstr ""
+
 #: src/components/AskCard.tsx
 msgid "Undo"
 msgstr "撤销"
@@ -6379,6 +6619,11 @@ msgstr "更新指令？"
 #: src/components/ComputerUpdateProgress.tsx
 msgid "Update progress"
 msgstr "更新进度"
+
+#. placeholder {0}: new Date(query.dataUpdatedAt).toLocaleTimeString()
+#: src/components/integrations/ArcMarket.tsx
+msgid "Updated {0}"
+msgstr ""
 
 #: src/components/VaultSettings.tsx
 msgid "Updated {updated}"
@@ -6510,6 +6755,14 @@ msgstr "值"
 msgid "Vault"
 msgstr "保管库"
 
+#: src/components/integrations/ArcMarket.tsx
+msgid "Venue"
+msgstr ""
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Verified tokens"
+msgstr ""
+
 #: src/pages/PluginsOverlay.tsx
 msgid "Verify and add"
 msgstr "校验并添加"
@@ -6526,6 +6779,10 @@ msgstr "版本"
 msgid "View all"
 msgstr "查看全部"
 
+#: src/components/integrations/ArcConnection.tsx
+msgid "View on Solana Explorer"
+msgstr ""
+
 #: src/components/integrations/plugin-marketplace.tsx
 msgid "View source"
 msgstr "查看源代码"
@@ -6541,9 +6798,17 @@ msgstr "语音"
 msgid "Voice request timed out."
 msgstr ""
 
+#: src/components/integrations/ArcMarket.tsx
+msgid "Volume"
+msgstr ""
+
 #: src/lib/model-connection-preflight.ts
 msgid "Wait a moment and test again."
 msgstr "请稍候并重新测试。"
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Waiting for approval."
+msgstr ""
 
 #: src/lib/roster-status.ts
 msgid "Waiting in line…"

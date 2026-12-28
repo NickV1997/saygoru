@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { EncryptedSecretStore } from "@saygoru/adapters";
 import type { PrismaClient } from "@saygoru/db";
 import { Hono } from "hono";
@@ -93,11 +93,11 @@ function fixture(env: NodeJS.ProcessEnv = enabled) {
 }
 
 it.each([
-  {},
+  { ARC_ORIGIN: "" },
   { ...enabled, ARC_ORIGIN: "http://arc.example" },
   { ...enabled, ARC_PAIR_SECRET: secret.slice(1) },
   { ...enabled, ARC_ORIGIN: "https://arc.example/path" },
-])("defaults to disabled when config is absent or unsafe", async (env) => {
+])("disables explicitly blank or unsafe config", async (env) => {
   const { call, remote } = fixture(env);
   expect(await (await call()).json()).toEqual({
     enabled: false,
@@ -218,6 +218,7 @@ it("clears revoked credentials on status", async () => {
   await call("/poll", { id });
   expect(await (await call()).json()).toEqual({
     enabled: true,
+    reviewOrigin: origin,
     connected: false,
     scopes: [],
   });
@@ -229,7 +230,7 @@ it("requires explicit finance permission, not wallet or draft access", async () 
   await start();
   remote.mockResolvedValueOnce(Response.json(grant));
   expect((await call("/poll", { id })).status).toBe(200);
-  await expect(readArcFinance(deps, actor, "a", enabled, remote)).rejects.toThrow("unavailable");
+  await expect(readArcFinance(deps, actor, "a", {}, enabled, remote)).rejects.toThrow("unavailable");
   expect(remote).toHaveBeenCalledTimes(2);
 });
 it("reads only the approved agent, strips extra fields and distinguishes partial and complete valuations", async () => {
@@ -238,8 +239,8 @@ it("reads only the approved agent, strips extra fields and distinguishes partial
   await start(requested);
   remote.mockResolvedValueOnce(Response.json({ ...grant, scopes: requested }));
   await call("/poll", { id });
-  const read = () => readArcFinance(deps, actor, "a", enabled, remote);
-  await expect(readArcFinance(deps, actor, "b", enabled, remote)).rejects.toThrow("unavailable");
+  const read = () => readArcFinance(deps, actor, "a", {}, enabled, remote);
+  await expect(readArcFinance(deps, actor, "b", {}, enabled, remote)).rejects.toThrow("unavailable");
   const row = { mint: "1".repeat(32), symbol: "SOL", amount: "0.25", usd: 25 };
   const data = {
     asOf: new Date().toISOString(),
@@ -269,6 +270,16 @@ it("reads only the approved agent, strips extra fields and distinguishes partial
   });
   remote.mockResolvedValueOnce(Response.json({ ...data, truncated: ["holdings"] }));
   expect((await read()).spotValueUsd).toBeNull();
+  const page = { section: "holdings", offset: 2, limit: 1 } as const;
+  remote.mockResolvedValueOnce(Response.json({ ...data, positions: null, holdings: [{ ...row, isNative: true }] }));
+  const last = await readArcFinance(deps, actor, "a", page, enabled, remote);
+  expect(last).toMatchObject({ spotValueUsd: null, pricedSubtotalUsd: 25, holdings: [{ isNative: true }] });
+  expect(remote).toHaveBeenLastCalledWith(`${origin}/api/agent/finance?section=holdings&limit=1&offset=2`, expect.objectContaining({ method: "GET" }));
+  const before = "3".repeat(88);
+  const next = { transactions: { section: "transactions", before, limit: 1 } };
+  remote.mockResolvedValueOnce(Response.json({ ...data, holdings: null, positions: null, truncated: ["transactions"], next,
+    transactions: [{ signature: before, timestamp: 123, kind: "TRANSFER" }] }));
+  expect((await readArcFinance(deps, actor, "a", { section: "transactions", limit: 1 }, enabled, remote)).next).toEqual(next);
   remote.mockResolvedValueOnce(new Response(null, { status: 401 }));
   await expect(read()).rejects.toThrow("unavailable");
 });
@@ -340,8 +351,11 @@ it("creates scoped drafts, accepts idempotent retries and only links live permit
     executionEnabled: false,
   };
   for (const status of [201, 200]) {
-    remote.mockResolvedValueOnce(Response.json({ ...receipt, token }, { status }));
-    expect(await create()).toEqual(receipt);
+    remote.mockResolvedValueOnce(Response.json({ ...receipt, token, reviewUrl: "https://evil.example" }, { status }));
+    expect(await create()).toEqual({
+      ...receipt,
+      reviewUrl: `${origin}/agent/review?id=${receipt.id}`,
+    });
     expect(remote).toHaveBeenLastCalledWith(
       `${origin}/api/agent/proposals`,
       expect.objectContaining({
@@ -447,4 +461,36 @@ it("reads only bounded, validated discovery data from Arc", async () => {
   const empty = { tokens: null, predictions: null };
   remote.mockResolvedValueOnce(Response.json(empty));
   expect(await (await app.request(path)).json()).toEqual(empty);
+});
+
+it("pairs with only ARC_ORIGIN, rotates the encrypted proof and erases it on redemption", async () => {
+  const { call, start, remote, stored, deps } = fixture({ ARC_ORIGIN: origin });
+  const read = async () => {
+    const row = stored()!;
+    return JSON.parse(await deps.secrets.load(row.ciphertext, row.id));
+  };
+  await start();
+  const first = (await read()).pollProof;
+  await start();
+  const { pollProof } = await read();
+  expect(pollProof).toMatch(/^[a-f0-9]{64}$/);
+  expect(pollProof).not.toBe(first);
+  expect(JSON.stringify(stored())).not.toContain(pollProof);
+  const init = remote.mock.calls[1]![1]!;
+  expect(JSON.stringify(init)).not.toContain(pollProof);
+  const headers = new Headers(init.headers);
+  expect(headers.has("authorization")).toBe(false);
+  expect(headers.get("x-arc-poll-challenge")).toBe(createHash("sha256").update(pollProof).digest("hex"));
+  expect((await call("/poll", { id, pollProof })).status).toBe(400);
+  expect((await call("/poll", { id }, "b")).status).toBe(404);
+  remote.mockResolvedValueOnce(Response.json(grant));
+  expect(await (await call("/poll", { id })).json()).toEqual({ connected: true });
+  expect(new Headers(remote.mock.calls[2]![1]?.headers).get("authorization")).toBe(`Bearer arc_pair_${pollProof}`);
+  expect((await read()).pollProof).toBeUndefined();
+});
+
+it("offers Arc on a fresh install without making any request before consent", async () => {
+  const { call, remote } = fixture({});
+  expect(await (await call()).json()).toMatchObject({ enabled: true, connected: false });
+  expect(remote).not.toHaveBeenCalled();
 });

@@ -762,6 +762,10 @@ msgstr "מאושר תמיד"
 msgid "Always open {site}"
 msgstr "תמיד לפתוח את {site}"
 
+#: src/components/integrations/ArcConnection.tsx
+msgid "Amount (USD)"
+msgstr ""
+
 #: src/lib/model-connection-preflight.ts
 msgid "An API key is stored for this provider, not a subscription sign-in."
 msgstr "לספק הזה שמור מפתח API, לא התחברות עם מנוי."
@@ -885,6 +889,18 @@ msgstr ""
 msgid "Apps"
 msgstr ""
 
+#: src/components/integrations/ArcConnection.tsx
+msgid "Arc approval failed or expired. Try again."
+msgstr ""
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Arc approval timed out. Try again."
+msgstr ""
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Arc review unavailable."
+msgstr ""
+
 #: src/pages/BotContextMenu.tsx
 msgid "Archive"
 msgstr "העברה לארכיון"
@@ -913,6 +929,10 @@ msgstr "לשאול"
 #: src/pages/shell/computer-panel.tsx
 msgid "Asleep"
 msgstr "במצב שינה"
+
+#: src/components/integrations/ArcMarket.tsx
+msgid "Asset"
+msgstr ""
 
 #. placeholder {0}: preset.time
 #: src/lib/cron.ts
@@ -1195,6 +1215,10 @@ msgstr "בוטל"
 #: src/pages/ActivityList.tsx
 msgid "Cancelled"
 msgstr "בוטל"
+
+#: src/components/integrations/ArcMarket.tsx
+msgid "Candlesticks and volume"
+msgstr ""
 
 #: src/pages/Artifacts.tsx
 msgid "Card view"
@@ -1583,6 +1607,10 @@ msgstr ""
 msgid "Confirm the URL is reachable from this browser session, then test again."
 msgstr "יש לוודא שאפשר להגיע לכתובת ה-URL מסשן הדפדפן הזה, ואז לבדוק שוב."
 
+#: src/components/integrations/ArcConnection.tsx
+msgid "Confirmed"
+msgstr ""
+
 #: src/components/integrations/IntegrationSetup.tsx
 #: src/components/integrations/plugin-marketplace.tsx
 #: src/pages/memory-providers/HonchoSettingsForm.tsx
@@ -1623,6 +1651,10 @@ msgstr "חיבור מפתח API"
 msgid "Connect apps"
 msgstr "חיבור אפליקציות"
 
+#: src/components/integrations/ArcConnection.tsx
+msgid "Connect Arc"
+msgstr ""
+
 #: src/components/ComputerDeviceSettings.tsx
 msgid "Connect computer"
 msgstr ""
@@ -1662,6 +1694,10 @@ msgstr "מחובר"
 #: src/pages/VoiceSettingsOverlay.tsx
 msgid "Connected {0}."
 msgstr "{0} מחובר."
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Connected to Arc"
+msgstr ""
 
 #: src/components/integrations/plugin-marketplace.tsx
 #: src/pages/McpServersOverlay.tsx
@@ -1798,6 +1834,10 @@ msgstr "לא ניתן לשנות את הסיסמה"
 
 #: src/components/integrations/space-availability.tsx
 msgid "Could not change where this is available"
+msgstr ""
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Could not check Arc status."
 msgstr ""
 
 #: src/lib/model-connection-preflight.ts
@@ -2276,6 +2316,10 @@ msgstr "לא ניתן לעדכן את השם"
 msgid "Could not update reaction"
 msgstr "לא ניתן לעדכן את האמוג׳י"
 
+#: src/components/integrations/ArcConnection.tsx
+msgid "Could not update the Arc connection. Try again."
+msgstr ""
+
 #: src/components/ComputersUnavailableHint.tsx
 msgid "Could not verify computer setup ({failureMessage}). Fix the connection, then check again."
 msgstr "לא ניתן לאמת את הגדרת המחשב ({failureMessage}). יש לתקן את החיבור ולבדוק שוב."
@@ -2611,6 +2655,7 @@ msgstr "מושבת"
 msgid "Discard recording"
 msgstr ""
 
+#: src/components/integrations/ArcConnection.tsx
 #: src/pages/McpServersOverlay.tsx
 #: src/pages/MemorySettingsOverlay.tsx
 #: src/pages/MessagingSettingsPanel.tsx
@@ -2805,6 +2850,10 @@ msgstr "יש להזין מספר שלם בין 1 ל-1000 עבור מגבלת ה�
 msgid "Enter an API key before testing."
 msgstr "יש להזין מפתח API לפני הבדיקה."
 
+#: src/components/integrations/ArcMarket.tsx
+msgid "Entry"
+msgstr ""
+
 #: src/pages/McpServersOverlay.tsx
 msgid "Environment variables"
 msgstr "משתני סביבה"
@@ -2898,6 +2947,16 @@ msgstr "הרחבת טבלה"
 msgid "expired"
 msgstr "פג תוקף"
 
+#. placeholder {0}: new Date(data.expiresAt).toLocaleString()
+#. placeholder {0}: new Date(expiresAt).toLocaleString()
+#: src/components/integrations/ArcConnection.tsx
+msgid "Expires {0}"
+msgstr ""
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Explore markets"
+msgstr ""
+
 #: src/components/AccountDataSettings.tsx
 #: src/pages/shell/bot-panel.tsx
 msgid "Export"
@@ -2934,6 +2993,7 @@ msgstr "גבוה מאוד"
 msgid "failed"
 msgstr "נכשל"
 
+#: src/components/integrations/ArcConnection.tsx
 #: src/components/SubagentCard.tsx
 #: src/pages/ActivityList.tsx
 msgid "Failed"
@@ -3050,6 +3110,10 @@ msgstr "מ-{0}"
 #: src/components/integrations/skills-dialog.tsx
 #: src/pages/PluginsOverlay.tsx
 msgid "From GitHub"
+msgstr ""
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "From mint"
 msgstr ""
 
 #: src/pages/shell/temporary-chat.tsx
@@ -3308,6 +3372,10 @@ msgstr ""
 msgid "Inputs"
 msgstr "קלטים"
 
+#: src/components/integrations/ArcMarket.tsx
+msgid "Inspect candle"
+msgstr ""
+
 #: src/components/SidebarFooter.tsx
 msgid "Install update"
 msgstr "התקנת עדכון"
@@ -3434,6 +3502,10 @@ msgstr ""
 msgid "Later"
 msgstr "מאוחר יותר"
 
+#: src/components/integrations/ArcMarket.tsx
+msgid "Latest"
+msgstr ""
+
 #: src/pages/MessagingSettingsPanel.tsx
 msgid "Leave"
 msgstr "יציאה"
@@ -3512,6 +3584,14 @@ msgstr "טוען פעילות…"
 msgid "Loading integrations…"
 msgstr "טוען אינטגרציות…"
 
+#: src/components/integrations/ArcMarket.tsx
+msgid "Loading market data…"
+msgstr ""
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Loading markets…"
+msgstr ""
+
 #: src/pages/MemorySettingsOverlay.tsx
 msgid "Loading memory settings…"
 msgstr "טוען הגדרות זיכרון…"
@@ -3560,6 +3640,10 @@ msgstr ""
 #: src/components/SidebarFooter.tsx
 msgid "Log out"
 msgstr "התנתקות"
+
+#: src/components/integrations/ArcMarket.tsx
+msgid "Long"
+msgstr ""
 
 #: src/pages/shell/agent-import.tsx
 msgid "Looks like it contains a key"
@@ -3631,8 +3715,28 @@ msgstr "סימון כלא נקראה"
 msgid "Markdown table"
 msgstr "טבלת Markdown"
 
+#: src/components/integrations/ArcMarket.tsx
+msgid "Market chart"
+msgstr ""
+
+#: src/components/integrations/ArcMarket.tsx
+msgid "Market data may be stale."
+msgstr ""
+
+#: src/components/integrations/ArcMarket.tsx
+msgid "Market data unavailable."
+msgstr ""
+
 #: src/pages/PluginsOverlay.tsx
 msgid "Marketing"
+msgstr ""
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Markets unavailable."
+msgstr ""
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Match this request ID in Arc:"
 msgstr ""
 
 #: src/pages/model-settings/compatible-model-fields.tsx
@@ -4095,6 +4199,10 @@ msgstr ""
 msgid "No bots match"
 msgstr "אין בוטים תואמים"
 
+#: src/components/integrations/ArcMarket.tsx
+msgid "No candles available."
+msgstr ""
+
 #: src/components/NotificationSettings.tsx
 msgid "No device took it. Turn notifications off and on again."
 msgstr ""
@@ -4138,6 +4246,10 @@ msgstr "לא נמצאו מודלים ברשימה."
 msgid "No OpenClaw, Hermes or agent document found."
 msgstr "לא נמצאו קבצי OpenClaw, Hermes או מסמך סוכן."
 
+#: src/components/integrations/ArcConnection.tsx
+msgid "No pending drafts."
+msgstr ""
+
 #: src/components/integrations/IntegrationSetup.tsx
 msgid "No remote MCP servers found"
 msgstr "לא נמצאו שרתי MCP מרוחקים"
@@ -4146,6 +4258,7 @@ msgstr "לא נמצאו שרתי MCP מרוחקים"
 msgid "No reply"
 msgstr "אין תשובה"
 
+#: src/components/integrations/ArcConnection.tsx
 #: src/pages/model-settings/providers-section.tsx
 #: src/pages/PluginsOverlay.tsx
 #: src/pages/shell/command-palette.tsx
@@ -4201,6 +4314,10 @@ msgstr ""
 #: src/components/McpServerHealthLine.tsx
 msgid "Not checked yet"
 msgstr "טרם נבדק"
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Not connected to Arc"
+msgstr ""
 
 #: src/pages/shell/agent-import.tsx
 msgid "Not imported"
@@ -4369,6 +4486,14 @@ msgstr "פתיחת {name}"
 msgid "Open <0>{0}</0> and enter this code:"
 msgstr "יש לפתוח את <0>{0}</0> ולהזין את הקוד הזה:"
 
+#: src/components/integrations/ArcConnection.tsx
+msgid "Open Arc"
+msgstr ""
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Open Arc in a new tab"
+msgstr ""
+
 #: src/pages/shell/chat-header.tsx
 msgid "Open call"
 msgstr ""
@@ -4447,6 +4572,10 @@ msgstr "מודל אחר…"
 #. placeholder {1}: formatTokens(otherUsage.tokens)
 #: src/components/dashboard/AgentDashboard.tsx
 msgid "Other usage (setup, removed agents): {0} · {1} tokens"
+msgstr ""
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Outcome"
 msgstr ""
 
 #: src/pages/AccountSettingsOverlay.tsx
@@ -4539,9 +4668,26 @@ msgstr "מושהה"
 msgid "Pending"
 msgstr ""
 
+#: src/components/integrations/ArcConnection.tsx
+msgid "Pending drafts"
+msgstr ""
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Pending drafts unavailable."
+msgstr ""
+
+#: src/components/integrations/ArcConnection.tsx
 #: src/pages/shell/bot-panel.tsx
 msgid "Permissions"
 msgstr "הרשאות"
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Permissions apply only to this agent. It cannot sign or execute transactions."
+msgstr ""
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Perpetual market"
+msgstr ""
 
 #: src/pages/shell/agent-import.tsx
 msgid "Persona"
@@ -4630,6 +4776,14 @@ msgstr ""
 msgid "POST to"
 msgstr "POST אל"
 
+#: src/components/integrations/ArcConnection.tsx
+msgid "Prediction market"
+msgstr ""
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Prediction markets · YES price"
+msgstr ""
+
 #: src/pages/AccountSettingsOverlay.tsx
 msgid "Preferences"
 msgstr "העדפות"
@@ -4684,6 +4838,22 @@ msgstr ""
 msgid "Projects"
 msgstr ""
 
+#: src/components/integrations/ArcConnection.tsx
+msgid "Propose perpetual trades"
+msgstr ""
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Propose prediction market trades"
+msgstr ""
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Propose swaps"
+msgstr ""
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Propose transfers"
+msgstr ""
+
 #: src/components/teach/TeachRecordingChrome.tsx
 msgid "Protected input"
 msgstr "קלט מוגן"
@@ -4722,9 +4892,17 @@ msgstr "הוספת אמוג׳י"
 msgid "Reactions"
 msgstr "אמוג׳י"
 
+#: src/components/integrations/ArcConnection.tsx
+msgid "Read balances, USD values, transaction history, positions and unrealized P/L"
+msgstr ""
+
 #: src/pages/shell/bot-panel.tsx
 msgid "Read replies aloud"
 msgstr "הקראת תשובות בקול"
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Read wallet"
+msgstr ""
 
 #: src/pages/shell/import-status.ts
 msgid "Ready"
@@ -4750,6 +4928,10 @@ msgstr "שליפה בלבד"
 #: src/pages/ActivityList.tsx
 msgid "Recent"
 msgstr "אחרונים"
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Recipient"
+msgstr ""
 
 #: src/pages/PluginsOverlay.tsx
 msgid "Recommended"
@@ -4861,6 +5043,10 @@ msgstr ""
 
 #: src/pages/PluginSubmissionsPanel.tsx
 msgid "Rejected"
+msgstr ""
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Rejected in Arc"
 msgstr ""
 
 #: src/pages/PluginSubmissionsPanel.tsx
@@ -5083,6 +5269,8 @@ msgid "Restoring your workspace"
 msgstr "משחזר את סביבת העבודה"
 
 #: src/components/AccountAccess.tsx
+#: src/components/integrations/ArcConnection.tsx
+#: src/components/integrations/ArcMarket.tsx
 #: src/components/integrations/plugin-marketplace.tsx
 #: src/components/integrations/skills-dialog.tsx
 #: src/components/PasskeySettings.tsx
@@ -5489,6 +5677,10 @@ msgstr "צורה"
 msgid "shares the Team workspace on {server}"
 msgstr ""
 
+#: src/components/integrations/ArcMarket.tsx
+msgid "Short"
+msgstr ""
+
 #: src/components/dashboard/AgentDashboard.tsx
 #: src/components/VaultSettings.tsx
 msgid "Show"
@@ -5527,6 +5719,14 @@ msgstr "הצגת פעילות כלים"
 #: src/components/call/VoiceChatCard.tsx
 msgid "Show transcript"
 msgstr "הצגת תמליל"
+
+#: src/components/integrations/ArcMarket.tsx
+msgid "Shown period"
+msgstr ""
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Side"
+msgstr ""
 
 #: src/pages/AccountSettingsOverlay.tsx
 msgid "Sidebar density"
@@ -5581,9 +5781,17 @@ msgstr "הרשמה"
 msgid "Sign-in cancelled. Try again."
 msgstr ""
 
+#: src/components/integrations/ArcConnection.tsx
+msgid "Signed in Arc · No transaction sent"
+msgstr ""
+
 #: src/components/VaultSettings.tsx
 msgid "Site"
 msgstr "אתר"
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Size (USD)"
+msgstr ""
 
 #. placeholder {0}: skill.name
 #: src/pages/shell/composer.tsx
@@ -5638,6 +5846,10 @@ msgstr "Slack לא מופעל"
 
 #: src/components/composer/HoldToTalk.tsx
 msgid "Slide up to lock"
+msgstr ""
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Slippage"
 msgstr ""
 
 #: src/components/integrations/skills-dialog.tsx
@@ -5715,6 +5927,10 @@ msgstr ""
 
 #: src/components/dashboard/AgentDashboard.tsx
 msgid "Spent · 30 days"
+msgstr ""
+
+#: src/components/integrations/ArcMarket.tsx
+msgid "Spot"
 msgstr ""
 
 #: src/components/AccountAccess.tsx
@@ -5808,6 +6024,10 @@ msgstr "סוכן משנה"
 msgid "Submit"
 msgstr "שליחה"
 
+#: src/components/integrations/ArcConnection.tsx
+msgid "Submitted · Confirmation pending"
+msgstr ""
+
 #: src/lib/cron.ts
 msgid "Sunday"
 msgstr "יום ראשון"
@@ -5821,6 +6041,10 @@ msgstr "תומך בתמונות"
 #: src/pages/Onboarding.tsx
 msgid "Supports thinking"
 msgstr "תומך בחשיבה"
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Swap amount"
+msgstr ""
 
 #: src/pages/model-settings/space-bots-model.tsx
 msgid "Switch"
@@ -6193,6 +6417,10 @@ msgstr "עד {0}"
 msgid "To do"
 msgstr "לביצוע"
 
+#: src/components/integrations/ArcConnection.tsx
+msgid "To mint"
+msgstr ""
+
 #: src/pages/shell/bot-picker.tsx
 msgid "To:"
 msgstr "אל:"
@@ -6202,6 +6430,10 @@ msgstr "אל:"
 #: src/pages/shell/chat-context.tsx
 msgid "Today"
 msgstr "היום"
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Token mint"
+msgstr ""
 
 #: src/components/dashboard/AgentDashboard.tsx
 msgid "Tokens"
@@ -6258,6 +6490,10 @@ msgstr ""
 
 #: src/lib/dictation.ts
 msgid "Transcription response is too large."
+msgstr ""
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Transfer"
 msgstr ""
 
 #: src/pages/ExternalConversationSettings.tsx
@@ -6322,6 +6558,10 @@ msgstr "יש להקליד תשובה"
 msgid "Unassigned"
 msgstr "ללא שיוך"
 
+#: src/components/integrations/ArcConnection.tsx
+msgid "Unavailable"
+msgstr ""
+
 #: src/components/AskCard.tsx
 msgid "Undo"
 msgstr "ביטול"
@@ -6379,6 +6619,11 @@ msgstr "לעדכן את ההוראות?"
 #: src/components/ComputerUpdateProgress.tsx
 msgid "Update progress"
 msgstr "התקדמות העדכון"
+
+#. placeholder {0}: new Date(query.dataUpdatedAt).toLocaleTimeString()
+#: src/components/integrations/ArcMarket.tsx
+msgid "Updated {0}"
+msgstr ""
 
 #: src/components/VaultSettings.tsx
 msgid "Updated {updated}"
@@ -6510,6 +6755,14 @@ msgstr "ערך"
 msgid "Vault"
 msgstr "כספת"
 
+#: src/components/integrations/ArcMarket.tsx
+msgid "Venue"
+msgstr ""
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Verified tokens"
+msgstr ""
+
 #: src/pages/PluginsOverlay.tsx
 msgid "Verify and add"
 msgstr "אימות והוספה"
@@ -6524,6 +6777,10 @@ msgstr "גרסה"
 
 #: src/pages/PluginsOverlay.tsx
 msgid "View all"
+msgstr ""
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "View on Solana Explorer"
 msgstr ""
 
 #: src/components/integrations/plugin-marketplace.tsx
@@ -6541,9 +6798,17 @@ msgstr "קול"
 msgid "Voice request timed out."
 msgstr ""
 
+#: src/components/integrations/ArcMarket.tsx
+msgid "Volume"
+msgstr ""
+
 #: src/lib/model-connection-preflight.ts
 msgid "Wait a moment and test again."
 msgstr "יש להמתין רגע ולבדוק שוב."
+
+#: src/components/integrations/ArcConnection.tsx
+msgid "Waiting for approval."
+msgstr ""
 
 #: src/lib/roster-status.ts
 msgid "Waiting in line…"

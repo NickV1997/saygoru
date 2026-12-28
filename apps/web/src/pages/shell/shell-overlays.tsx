@@ -50,6 +50,8 @@ export function AppOverlays({
   overlay,
   setOverlay,
   activeBotId,
+  arcAgents,
+  onNewBot,
   stdioEnabled,
   onConnectedAppsChange,
   onAskWizard,
@@ -57,6 +59,8 @@ export function AppOverlays({
   overlay: ShellOverlay;
   setOverlay: (next: ShellOverlay) => void;
   activeBotId: string | undefined;
+  onNewBot: () => void;
+  arcAgents: readonly Pick<Bot, "id" | "name">[];
   stdioEnabled: boolean;
   onConnectedAppsChange: (apps: ReturnType<typeof connectedAppMarks>) => void;
   onAskWizard?: (app?: string, pluginInstallId?: string) => void;
@@ -67,6 +71,8 @@ export function AppOverlays({
         <PluginsOverlay
           onConnectedAppsChange={onConnectedAppsChange}
           activeBotId={activeBotId}
+          arcAgents={arcAgents}
+          onNewBot={onNewBot}
           onClose={() => setOverlay(null)}
           onOpenMcp={() => setOverlay({ kind: "mcp" })}
           onAskWizard={onAskWizard}

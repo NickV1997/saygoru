@@ -133,12 +133,25 @@ it("discovers only this bot's binding and passes trusted actor data to the reade
     { prisma: ctx.deps.prisma, secrets: ctx.deps.secretStore },
     { ...owner, email: "owner@example.org", isDeploymentOwner: false },
     "bot",
+    {},
   );
   readArcFinance.mockRejectedValueOnce(new Error("sensitive"));
   expect(await invoke()).toEqual({
     error: expect.stringMatching(/^Arc wallet unavailable\./),
   });
   expect(readArcFinance).toHaveBeenCalledTimes(2);
+});
+
+it("accepts only bounded section-specific finance pages", async () => {
+  const { invoke, readArcFinance } = fixture();
+  for (const args of [{ limit: 1 }, { section: "transactions", offset: 2 }, { section: "transactions", before: "bad" },
+    { section: "holdings", offset: -1 }, { section: "positions", limit: 51 }, { section: "holdings", wallet: "other" }]) {
+    await invoke(args);
+  }
+  expect(readArcFinance).not.toHaveBeenCalled();
+  const page = { section: "transactions", before: "2".repeat(88), limit: 10 };
+  await invoke(page);
+  expect(readArcFinance.mock.calls[0]?.slice(2)).toEqual(["bot", page]);
 });
 
 const query = { venue: "phoenix", symbol: "SOL", interval: "5m" };
@@ -204,7 +217,11 @@ it("denies forged arguments, outside steering and context mismatches even on dir
 
 it("dispatches only strict proposals from a private owner chat without outside steering", async () => {
   const { ctx } = fixture();
-  const propose = vi.fn().mockResolvedValue({ status: "draft" });
+  const receipt = {
+    status: "draft",
+    reviewUrl: "https://arc.example/agent/review?id=ae6edb1c-e525-47e4-a779-e04c8c494c99",
+  };
+  const propose = vi.fn().mockResolvedValue(receipt);
   ctx.deps.proposeArc = propose;
   const draft = {
     kind: "prediction",
@@ -231,7 +248,7 @@ it("dispatches only strict proposals from a private owner chat without outside s
   expect(await invoke({ draft })).toHaveProperty("error");
   expect(propose).not.toHaveBeenCalled();
   Object.assign(ctx.thread, { groupId: null });
-  expect(await invoke({ draft })).toEqual({ status: "draft" });
+  expect(await invoke({ draft })).toEqual(receipt);
   expect(propose).toHaveBeenCalledWith(
     expect.anything(),
     expect.objectContaining(owner),
@@ -252,4 +269,28 @@ it("reads discovery only for the current owner and agent without arguments", asy
   ctx.trust.receivedOutsideMessage = async () => true;
   await discovery();
   expect(readArcDiscovery).toHaveBeenCalledTimes(1);
+});
+
+it("forwards exact Jupiter swap terms only, never metadata or signing payloads", async () => {
+  const { ctx } = fixture();
+  const propose = vi.fn().mockResolvedValue({ status: "draft" });
+  ctx.deps.proposeArc = propose;
+  const draft = {
+    kind: "swap",
+    requestId: "f6dd1880-ce73-4820-bcab-b05504cffedf",
+    inputMint: "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+    outputMint: "So11111111111111111111111111111111111111112",
+    amount: "1.000001",
+    slippageBps: 35,
+  };
+  const invoke = (terms: object) =>
+    integrationTools.arc_propose!(ctx, {
+      args: { draft: terms },
+      finish: async (value: unknown) => value,
+    } as ToolCall);
+  for (const extra of [{ decimals: 9 }, { transaction: "opaque" }, { verified: true }])
+    expect(await invoke({ ...draft, ...extra })).toHaveProperty("error");
+  expect(propose).not.toHaveBeenCalled();
+  await invoke(draft);
+  expect(propose).toHaveBeenCalledWith(expect.anything(), expect.objectContaining(owner), "bot", draft);
 });

@@ -1,4 +1,4 @@
-import { ArcProposalToolInput } from "@saygoru/contracts";
+import { ArcFinanceInput, ArcProposalToolInput } from "@saygoru/contracts";
 import { runAsTenant } from "@saygoru/db";
 import { ArcMarketInput } from "./arc-market-input.js";
 import type { ExecutorDeps } from "./executor-deps.js";
@@ -48,11 +48,15 @@ export async function arcAvailable(ctx: ArcContext) {
 }
 
 export async function arcFinanceTool(ctx: RunContext, call: ToolCall) {
+  const { readArcFinance } = ctx.deps;
+  const page = ArcFinanceInput.safeParse(call.args);
   return invokeArc(
     ctx,
     call,
     "wallet",
-    Object.keys(call.args).length ? undefined : ctx.deps.readArcFinance,
+    readArcFinance && page.success
+      ? (deps, actor, agentId) => readArcFinance(deps, actor, agentId, page.data)
+      : undefined,
   );
 }
 
@@ -95,7 +99,7 @@ async function invokeArc(
   ctx: RunContext,
   call: ToolCall,
   kind: "wallet" | "discovery" | "market" | "proposal",
-  handler: ExecutorDeps["readArcFinance"],
+  handler: ExecutorDeps["readArcDiscovery"],
 ) {
   const {
     run,

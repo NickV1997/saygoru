@@ -1527,7 +1527,7 @@ export function createRunExecutor(executorDeps: ExecutorDeps) {
         if (builtins.some((tool) => tool.name === "arc_finance"))
           appNames.push("Arc (use arc_finance for authorized read-only wallet data)");
         if (builtins.some((tool) => tool.name === "arc_propose"))
-          appNames.push("Arc (arc_propose creates drafts only; owner reviews in Arc)");
+          appNames.push("Arc (arc_propose creates drafts only; link the owner to the returned reviewUrl in Arc)");
         if (builtins.some((tool) => tool.name === "arc_market"))
           appNames.push(
             "Arc (use arc_market for candles and arc_discovery for tokens and prediction markets; read-only)",

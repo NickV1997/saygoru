@@ -1,9 +1,10 @@
-import { createHash } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { createAdapterContext, type SecretStore } from "@saygoru/adapter-kit";
 import {
   type Actor,
   type ArcBinding,
   type ArcGrant,
+  ArcFinanceInput,
   ArcMarketInput,
   ArcProposalInput,
   arcDiscovery,
@@ -23,8 +24,8 @@ const { actions, identifier, binding, grant, pair, session } = arcSchemas;
 
 function config(env: NodeJS.ProcessEnv) {
   const secret = env.ARC_PAIR_SECRET?.trim();
-  const origin = parseArcOrigin(env.ARC_ORIGIN);
-  if (!secret || !/^[!-~]{32,}$/.test(secret) || !origin) return null;
+  const origin = parseArcOrigin(env.ARC_ORIGIN ?? (secret ? undefined : "https://arcinvest.app"));
+  if (!origin || (secret && !/^[!-~]{32,}$/.test(secret))) return null;
   return { origin, secret };
 }
 
@@ -203,6 +204,7 @@ export function mountArcRoutes(
           if (!bot) return c.json({ error: "Agent not found" }, 404);
           const disconnected = {
             enabled: Boolean(arc),
+            reviewOrigin: arc?.origin,
             connected: false,
             scopes: [],
           };
@@ -213,13 +215,19 @@ export function mountArcRoutes(
           const conflict = () =>
             c.json({ error: "Arc connection changed" }, 409);
           const unavailable = () => c.json({ error: "Arc unavailable" }, 502);
-          const post = (path: string, data: unknown, bearer = arc.secret) =>
+          const post = (
+            path: string,
+            data: unknown,
+            bearer = arc.secret,
+            challenge?: string,
+          ) =>
             request(`${arc.origin}/api/agent/${path}`, {
               method: "POST",
               redirect: "error",
               signal: AbortSignal.timeout(10000),
               headers: {
-                authorization: `Bearer ${bearer}`,
+                ...(bearer ? { authorization: `Bearer ${bearer}` } : {}),
+                ...(challenge ? { "x-arc-poll-challenge": challenge } : {}),
                 "content-type": "application/json",
               },
               body: JSON.stringify(data),
@@ -274,16 +282,29 @@ export function mountArcRoutes(
             if ("scopes" in input.data) {
               if (active) return conflict();
               const requested = input.data.scopes;
-              const res = await post("pair", {
-                agentId,
-                scopes: requested,
-                agentName: bot.name,
-              });
+              // Commit to this server's verifier before opening the consent URL.
+              const pollProof = arc.secret
+                ? undefined
+                : randomBytes(32).toString("hex");
+              const challenge =
+                pollProof &&
+                createHash("sha256").update(pollProof).digest("hex");
+              const res = await post(
+                "pair",
+                {
+                  agentId,
+                  scopes: requested,
+                  agentName: bot.name,
+                },
+                arc.secret,
+                challenge,
+              );
               if (!res.ok) return unavailable();
               const { id } = pair.parse(await res.json());
               if (
                 !(await store.save({
                   id,
+                  pollProof,
                   origin: arc.origin,
                   scopes: requested,
                 }))
@@ -297,14 +318,26 @@ export function mountArcRoutes(
             if (!("id" in input.data) || !saved || saved.id !== input.data.id)
               return c.json({ error: "Pairing not found" }, 404);
             if (active) return c.json({ connected: true });
-            const res = await post("pair/poll", { id: saved.id });
+            if (Boolean(saved.pollProof) === Boolean(arc.secret))
+              return conflict();
+            const res = await post(
+              "pair/poll",
+              { id: saved.id },
+              saved.pollProof ? `arc_pair_${saved.pollProof}` : arc.secret,
+            );
             if (res.status === 202) return c.json({ connected: false });
             if (res.status === 410)
               return c.json({ error: "Pairing expired or denied" }, 410);
             if (res.status !== 200) return unavailable();
             const issued = session.parse(await res.json());
             if (!matches(issued)) return unavailable();
-            if (!(await store.save({ ...saved, session: issued }))) {
+            if (
+              !(await store.save({
+                ...saved,
+                pollProof: undefined,
+                session: issued,
+              }))
+            ) {
               await post("session", { action: "revoke" }, issued.token);
               return conflict();
             }
@@ -328,7 +361,7 @@ export async function proposeArc(
   request: typeof fetch = fetch,
 ) {
   const draft = ArcProposalInput.parse(input);
-  const { data } = await authorizedRequest(
+  const { data, origin } = await authorizedRequest(
     deps,
     actor,
     agentId,
@@ -340,14 +373,14 @@ export async function proposeArc(
   const receipt = arcDraftReceipt.parse(data);
   if (Date.parse(receipt.expiresAt) <= Date.now())
     throw new Error("Expired Arc proposal");
-  return receipt;
+  return { ...receipt, reviewUrl: `${origin}/agent/review?id=${receipt.id}` };
 }
 
 async function authorizedRequest(
   deps: Pick<Deps, "prisma" | "secrets">,
   actor: Actor,
   agentId: string,
-  path: "finance" | "discovery" | `market?${string}` | "proposals",
+  path: "finance" | `finance?${string}` | "discovery" | `market?${string}` | "proposals",
   env: NodeJS.ProcessEnv,
   request: typeof fetch,
   draft?: ArcProposalInput,
@@ -405,7 +438,7 @@ async function authorizedRequest(
       active.token
   )
     throw denied;
-  return { data, scopes };
+  return { data, scopes, origin: arc.origin };
 }
 export async function readArcDiscovery(
   deps: Pick<Deps, "prisma" | "secrets">,
@@ -478,21 +511,38 @@ export async function readArcFinance(
   deps: Pick<Deps, "prisma" | "secrets">,
   actor: Actor,
   agentId: string,
+  input: ArcFinanceInput = {},
   env: NodeJS.ProcessEnv = process.env,
   request: typeof fetch = fetch,
 ) {
   const denied = new Error("Arc finance unavailable");
+  const page = ArcFinanceInput.parse(input);
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(page)) {
+    if (value !== undefined) query.set(key, String(value));
+  }
   const data = arcSnapshot.parse(
-    (await authorizedRequest(deps, actor, agentId, "finance", env, request))
+    (await authorizedRequest(deps, actor, agentId, query.size ? `finance?${query}` : "finance", env, request))
       .data,
   );
+  for (const key of ["holdings", "positions", "transactions"] as const) {
+    const rows = data[key];
+    const more = data.truncated.includes(key);
+    const next = data.next?.[key];
+    if (page.section && page.section !== key && (rows !== null || more)) throw denied;
+    if (page.section && rows && rows.length > (page.limit ?? 50)) throw denied;
+    if (next && (!more || !rows?.length || next.section !== key || next.limit !== (page.limit ?? 50) ||
+      (key === "transactions"
+        ? next.before !== data.transactions?.at(-1)?.signature || next.before === page.before
+        : next.offset !== (page.offset ?? 0) + rows.length))) throw denied;
+  }
   const priced = data.holdings?.filter((h) => h.usd !== null);
   const subtotal = priced?.reduce((sum, h) => sum + h.usd!, 0) ?? null;
   if (subtotal !== null && !Number.isFinite(subtotal)) throw denied;
   const complete =
     data.holdings !== null &&
     priced?.length === data.holdings.length &&
-    !data.truncated.includes("holdings");
+    !page.offset && !data.truncated.includes("holdings");
   return {
     ...data,
     source: "Arc",
@@ -507,6 +557,6 @@ export async function readArcFinance(
         }))
         .sort((a, b) => (b.usd ?? -1) - (a.usd ?? -1)) ?? null,
     coverage:
-      "Null means unavailable. Spot allocation covers only priced rows. Transaction times are Unix seconds. Phoenix P/L excludes unsettled funding and fees; do not add it to spot balances.",
+      "Null means unavailable or not requested. Subtotal and allocation cover priced rows on this page only. Truncated sections have more rows; stop if next is absent. Transaction times are Unix seconds. Phoenix P/L excludes unsettled funding and fees; do not add it to spot balances.",
   };
 }

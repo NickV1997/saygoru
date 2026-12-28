@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { ArcChat, ArcConnection, useArcStatus } from "./ArcConnection";
+import { ArcAgentPicker, ArcConnection, useArcStatus } from "./ArcConnection";
 
 vi.mock("../../lib/rpc", () => ({
   withSpaceHeaders: (headers: HeadersInit) => new Headers(headers),
@@ -19,8 +19,16 @@ vi.mock("@saygoru/ui-web", () => ({ Button: "button" }));
 
 const api = vi.fn();
 const open = vi.fn();
-const disconnected = { enabled: true, connected: false, scopes: [] };
-const pair = { url: "https://arc.example/agent/connect?id=abc", id: "abc" };
+const disconnected = {
+  reviewOrigin: "https://arc.example",
+  enabled: true,
+  connected: false,
+  scopes: [],
+};
+const pair = {
+  url: "https://arc.example/agent/connect?id=ae6edb1c-e525-47e4-a779-e04c8c494c99",
+  id: "ae6edb1c-e525-47e4-a779-e04c8c494c99",
+};
 const host = document.createElement("div");
 let root: Root;
 let client: QueryClient;
@@ -102,10 +110,13 @@ it("requests only selected scopes, refreshes the grant and disconnects this agen
     }),
   );
   expect(open).toHaveBeenCalledWith(pair.url, "_blank", "noopener,noreferrer");
+  expect(host.textContent).toContain(pair.id);
   await advance(4010);
   expect(api).toHaveBeenCalledWith(
     "/api/arc/a%3A1/poll",
-    expect.objectContaining({ body: '{"id":"abc"}' }),
+    expect.objectContaining({
+      body: '{"id":"ae6edb1c-e525-47e4-a779-e04c8c494c99"}',
+    }),
   );
   expect(host.textContent).toContain("Expires");
   expect(host.querySelector("fieldset")?.disabled).toBe(true);
@@ -301,7 +312,7 @@ it("shows exact draft details with an Arc-only review link and removes it at exp
   );
 });
 
-it("loads private chat discovery only on opening and keeps partial results", async () => {
+it("loads discovery in Arc settings and keeps partial results", async () => {
   api
     .mockReset()
     .mockResolvedValueOnce(
@@ -317,44 +328,19 @@ it("loads private chat discovery only on opening and keeps partial results", asy
         predictions: [{ title: "Sample market", yesPrice: 0.42 }],
       }),
     );
-  await act(async () =>
-    root.render(
-      <QueryClientProvider client={client}>
-        <ArcChat agentId="a:1" />
-      </QueryClientProvider>,
-    ),
-  );
-  await advance(15);
+  await show();
   expect(api).toHaveBeenCalledTimes(1);
-  await click();
+  const discovery = host.querySelectorAll("details")[1]!;
+  await act(async () => {
+    discovery.open = true;
+    discovery.dispatchEvent(new Event("toggle"));
+  });
   await advance(15);
   expect(api.mock.calls[1]?.[0]).toBe("/api/arc/a%3A1/discovery");
   expect(host.textContent).toContain("Sample market");
   expect(host.textContent).toContain("0.42");
   expect(host.textContent).toContain("Unavailable");
   expect(host.textContent).not.toContain("Pending drafts");
-});
-
-async function chat() {
-  await act(async () =>
-    root.render(
-      <QueryClientProvider client={client}>
-        <ArcChat agentId="a:1" />
-      </QueryClientProvider>,
-    ),
-  );
-  await advance(20);
-  await advance(20);
-}
-
-it("exposes the agent connection controls directly in chat", async () => {
-  await chat();
-  expect(host.querySelector("button")?.textContent).toContain("Connect Arc");
-  await click();
-  expect(
-    host.querySelector("[data-testid=arc-connection]")?.closest("[hidden]"),
-  ).toBeNull();
-  expect(host.querySelectorAll("input")).toHaveLength(6);
 });
 
 const id = "f6dd1880-ce73-4820-bcab-b05504cffedf";
@@ -375,7 +361,7 @@ function grant() {
     reviewOrigin: "https://arc.example",
   });
 }
-it("surfaces a newly proposed draft while collapsed and trusts only API decisions", async () => {
+it("surfaces a newly proposed draft in integrations and trusts only API decisions", async () => {
   const item = pending();
   api
     .mockReset()
@@ -389,50 +375,33 @@ it("surfaces a newly proposed draft while collapsed and trusts only API decision
         reviewed: [{ ...item, decision: "reject" }],
       }),
     );
-  vi.stubGlobal("HTMLDialogElement", window.HTMLDialogElement);
-  const original = HTMLDialogElement.prototype.showModal;
-  HTMLDialogElement.prototype.showModal = vi.fn();
-  try {
-    await chat();
-    await advance(15020);
-    expect(host.querySelector("button")?.textContent).toContain("pending");
-    await click();
-    expect(host.querySelector("iframe")).toBeNull();
-    await act(async () =>
-      host.querySelector<HTMLButtonElement>("article button")?.click(),
-    );
-    const frame = host.querySelector("dialog iframe");
-    expect(frame?.getAttribute("src")).toBe(reviewUrl);
-    expect(frame?.getAttribute("sandbox")).toBe(
-      "allow-scripts allow-same-origin allow-forms",
-    );
-    expect(frame?.getAttribute("referrerpolicy")).toBe("no-referrer");
-    expect(host.querySelector("dialog a")?.getAttribute("href")).toBe(
-      reviewUrl,
-    );
-    window.dispatchEvent(
-      new MessageEvent("message", {
-        origin: "https://arc.example",
-        data: { id, decision: "receipt" },
-      }),
-    );
-    expect(host.textContent).not.toContain("Signed in Arc");
-    expect(api).toHaveBeenCalledTimes(3);
-    await advance(3020);
-    expect(api).toHaveBeenCalledTimes(4);
-    await act(async () => {
-      host.querySelector("dialog")?.dispatchEvent(new Event("close"));
-    });
-    await advance(20);
-    expect(api).toHaveBeenCalledTimes(5);
-    expect(host.textContent).toContain("Rejected in Arc");
-    expect(host.querySelector("dialog")).toBeNull();
-    expect(
-      api.mock.calls.every(([, options]) => options.method === "GET"),
-    ).toBe(true);
-  } finally {
-    HTMLDialogElement.prototype.showModal = original;
-  }
+  await show();
+  await advance(15020);
+  expect(host.querySelector("iframe")).toBeNull();
+  const link = host.querySelector<HTMLAnchorElement>("article a");
+  expect(link?.href).toBe(reviewUrl);
+  expect(link?.target).toBe("_blank");
+  expect(link?.rel).toBe("noopener noreferrer");
+  window.dispatchEvent(
+    new MessageEvent("message", {
+      origin: "https://arc.example",
+      data: { id, decision: "receipt" },
+    }),
+  );
+  expect(host.textContent).not.toContain("Signed in Arc");
+  expect(api).toHaveBeenCalledTimes(3);
+  await advance(15020);
+  expect(api).toHaveBeenCalledTimes(4);
+  await act(async () => {
+    window.dispatchEvent(new Event("focus"));
+  });
+  await advance(20);
+  expect(api).toHaveBeenCalledTimes(5);
+  expect(host.textContent).toContain("Rejected in Arc");
+  expect(host.querySelector("dialog")).toBeNull();
+  expect(api.mock.calls.every(([, options]) => options.method === "GET")).toBe(
+    true,
+  );
 });
 
 it("rejects off-origin or mismatched review URLs for both frames and links", async () => {
@@ -450,8 +419,48 @@ it("rejects off-origin or mismatched review URLs for both frames and links", asy
         ],
       }),
     );
-  await chat();
-  await click();
+  await show();
+  await advance(15);
   expect(host.textContent).toContain("Arc review unavailable");
   expect(host.querySelector("article a, article button, iframe")).toBeNull();
+});
+
+it.each([
+  pair.url.replace("arc.example", "arc.example.evil"),
+  `${pair.url}&redirect=https://example.org`,
+  pair.url.replace("connect", "review"),
+])("never navigates to an unexpected pairing URL: %s", async (url) => {
+  api
+    .mockReset()
+    .mockResolvedValueOnce(Response.json(disconnected))
+    .mockResolvedValueOnce(Response.json({ ...pair, url }))
+    .mockResolvedValueOnce(Response.json(disconnected));
+  await show();
+  await click();
+  expect(open).not.toHaveBeenCalled();
+  expect(host.querySelector("a")).toBeNull();
+});
+
+it("offers bot creation on a fresh account and requires a choice outside an agent chat", async () => {
+  const create = vi.fn();
+  const select = vi.fn();
+  const renderPicker = (agents: { id: string; name: string }[]) =>
+    act(async () => {
+      root.render(
+        <ArcAgentPicker agents={agents} agentId={undefined} onNewBot={create} onSelect={select} />,
+      );
+    });
+  await renderPicker([]);
+  await click();
+  expect(create).toHaveBeenCalledOnce();
+  await renderPicker([{ id: "a", name: "Alpha" }]);
+  const picker = host.querySelector("select")!;
+  expect(picker.value).toBe("");
+  expect(select).not.toHaveBeenCalled();
+  await act(async () => {
+    picker.value = "a";
+    picker.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  expect(select).toHaveBeenCalledWith("a");
+  expect(api).not.toHaveBeenCalled();
 });

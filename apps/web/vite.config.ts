@@ -499,7 +499,7 @@ export default defineConfig(({ command, mode }) => {
   const imageTag = process.env.SAYGORU_IMAGE_TAG ?? rootEnv.SAYGORU_IMAGE_TAG ?? "edge";
   // Invalid origins throw here, so the server refuses to start rather than serve a wider policy.
   const appPolicy = appContentSecurityPolicy({
-    arcOrigin: process.env.ARC_ORIGIN ?? rootEnv.ARC_ORIGIN,
+    arcOrigin: process.env.ARC_ORIGIN ?? rootEnv.ARC_ORIGIN ?? "https://arcinvest.app",
     scriptSrc: parseContentSecuritySources(
       "SAYGORU_CSP_SCRIPT_SRC",
       process.env.SAYGORU_CSP_SCRIPT_SRC ?? rootEnv.SAYGORU_CSP_SCRIPT_SRC,
