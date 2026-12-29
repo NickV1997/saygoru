@@ -278,24 +278,26 @@ export const ArcMarketInput = z.strictObject({
 export type ArcMarketInput = z.infer<typeof ArcMarketInput>;
 const price = z.number().positive();
 // Compact, public market overlay; never relay raw provider metadata to the agent.
-const bookLevels = z.array(z.object({ priceUsd: price, sizeBase: z.number().positive() })).max(50);
-const phoenixMarket = z.object({
-  statsUpdatedAtMs: z.int().positive().nullish(),
-  currentFundingRatePercent: optionalMetric,
-  fundingIntervalSeconds: z.int().positive().nullish(),
-  annualizedFundingRatePercent: optionalMetric,
-  openInterestBase: z.number().nonnegative().nullish(),
-  openInterestUsd: z.number().nonnegative().nullish(),
-  book: z.object({
-    updatedAtMs: z.int().positive().nullish(),
-    bestBidUsd: price.nullish(), bestAskUsd: price.nullish(),
-    spreadUsd: z.number().nonnegative().nullish(), spreadBps: z.number().nonnegative().nullish(),
-    bids: bookLevels, asks: bookLevels,
+const bookLevels = z.array(z.tuple([price, z.number().positive()])).max(10);
+const nonnegative = z.number().nonnegative();
+const stats = z.object({
+  updatedAtMs: z.int().positive(), markPriceUsd: price,
+  funding1hPercent: z.number(), funding8hPercent: z.number(), fundingAnnualizedPercent: z.number(),
+  openInterestBase: nonnegative, openInterestUsd: nonnegative,
+});
+const book = z.object({
+  slot: z.int().positive(), fetchedAtMs: z.int().positive(), bids: bookLevels, asks: bookLevels,
+  bestBidUsd: price.nullable(), bestAskUsd: price.nullable(), midUsd: price.nullable(),
+  spreadUsd: nonnegative.nullable(), spreadBps: nonnegative.nullable(),
+  sell20SolEstimate: z.object({
+    sizeSol: z.literal(20), grossProceedsUsd: price, averagePriceUsd: price, worstPriceUsd: price,
+    slippageFromBestBidBps: nonnegative, slippageFromMidBps: nonnegative.nullable(),
   }).nullish(),
 });
 export const arcMarket = z.object({
   ...ArcMarketInput.shape,
-  phoenixMarket: phoenixMarket.nullish(),
+  // Keep compact market metrics before candles for text-limited tool receipts.
+  stats: stats.nullish(), book: book.nullish(),
   ...phoenixOrders,
   candles: z
     .array(
@@ -327,9 +329,10 @@ export const arcMarket = z.object({
     )
     .max(100)
     .nullable(),
-}).refine(({ venue, positions, candles, openOrders, openOrdersTruncated, symbol, phoenixMarket }) =>
-  (venue === "phoenix" ? !openOrders?.some(o => o.symbol !== symbol) :
-    phoenixMarket === undefined && positions?.length === 0 && openOrders === undefined && openOrdersTruncated === undefined) &&
+}).refine(({ venue, positions, candles, openOrders, openOrdersTruncated, symbol, stats, book }) =>
+  (venue === "phoenix" ? !openOrders?.some(o => o.symbol !== symbol) &&
+    (symbol === "SOL" || book?.sell20SolEstimate === undefined) :
+    stats === undefined && book === undefined && positions?.length === 0 && openOrders === undefined && openOrdersTruncated === undefined) &&
   candles.every((c, i) => !i || c.time > candles[i - 1]!.time) &&
   (candles.at(-1)?.time ?? Infinity) <= Date.now() / 1000 + 30,
 );

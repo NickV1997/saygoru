@@ -630,17 +630,18 @@ it("accepts missing Phoenix overlays, but rejects invalid market history and mis
     sizeRemaining: 1, initialSize: 1, reduceOnly: true, isTrigger: false }];
   remote.mockResolvedValueOnce(Response.json({ ...data, positions, openOrders }));
   expect(await (await app.request(path)).json()).toMatchObject({ positions, openOrders });
-  const phoenixMarket = {
-    statsUpdatedAtMs: 1700000000000, currentFundingRatePercent: -0.012, fundingIntervalSeconds: 3600,
-    annualizedFundingRatePercent: null, openInterestBase: 0, openInterestUsd: 0,
-    book: { updatedAtMs: 1700000000001, bestBidUsd: 124, bestAskUsd: 126, spreadUsd: 2, spreadBps: 160,
-      bids: [{ priceUsd: 124, sizeBase: 20 }], asks: [{ priceUsd: 126, sizeBase: 10 }] },
-  };
-  remote.mockResolvedValueOnce(Response.json({ ...data, phoenixMarket: { ...phoenixMarket, secret: token } }));
-  expect((await (await app.request(path)).json()).phoenixMarket).toEqual(phoenixMarket);
-  remote.mockResolvedValueOnce(Response.json({ ...data, phoenixMarket: null }));
-  expect((await (await app.request(path)).json()).phoenixMarket).toBeNull();
-  remote.mockResolvedValueOnce(Response.json({ ...data, venue: "spot", positions: [], phoenixMarket }));
+  const stats = { updatedAtMs: 1700000000000, markPriceUsd: 125, funding1hPercent: -0.01,
+    funding8hPercent: -0.08, fundingAnnualizedPercent: -87.6, openInterestBase: 0, openInterestUsd: 0 };
+  const book = { slot: 9, fetchedAtMs: 1700000000001, bestBidUsd: 124, bestAskUsd: null,
+    midUsd: null, spreadUsd: null, spreadBps: null, bids: [[124, 1]], asks: [], sell20SolEstimate: null };
+  for (const overlay of [{ stats, book: null }, { stats: null, book }, { stats: null, book: null }]) {
+    remote.mockResolvedValueOnce(Response.json({ ...data, ...overlay,
+      book: overlay.book && { ...overlay.book, secret: token } }));
+    const result = await (await app.request(path)).json();
+    expect(result.stats).toEqual(overlay.stats);
+    expect(result.book).toEqual(overlay.book);
+  }
+  remote.mockResolvedValueOnce(Response.json({ ...data, venue: "spot", positions: [], stats, book }));
   expect((await app.request(path.replace("phoenix", "spot"))).status).toBe(503);
   for (const candles of [[], [candle, candle], [{ ...candle, high: 110 }], [{ ...candle, time: Date.now() }]]) {
     remote.mockResolvedValueOnce(Response.json({ ...data, candles }));

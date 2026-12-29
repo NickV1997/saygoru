@@ -1,4 +1,5 @@
-import { ArcRequestError } from "@saygoru/contracts";
+import { readFileSync } from "node:fs";
+import { arcMarket, ArcRequestError } from "@saygoru/contracts";
 import { expect, it, vi } from "vitest";
 import { arcAvailable } from "./arc-finance.js";
 import { partitionTools } from "./builtin-tool-bridge.js";
@@ -524,4 +525,24 @@ it("supports scoped reads and unsigned drafts on private schedules", async () =>
   Object.assign(ctx.run, { routineId: null });
   expect(await draft()).toHaveProperty("error");
   expect(propose).toHaveBeenCalledTimes(1);
+});
+
+// Unmodified marketReader output from Arc f6b28d5, public Phoenix REST only;
+// the trader fetch was blocked locally, so positions is unavailable, not flat.
+it("preserves Arc public SOL wire data through parsing and agent tool text formatting", async () => {
+  const wire = JSON.parse(readFileSync(new URL("./fixtures/arc-phoenix-sol.json", import.meta.url), "utf8"));
+  const { serializeToolResult } = await import("./pi-runtime-tools.js");
+  const clock = vi.spyOn(Date, "now").mockReturnValue(wire.book.fetchedAtMs);
+  try {
+    const parsed = arcMarket.parse(wire);
+    expect(parsed).toEqual(wire);
+    const { market, readArcMarket } = fixture();
+    readArcMarket.mockResolvedValueOnce(parsed);
+    const args = { venue: wire.venue, symbol: wire.symbol, interval: wire.interval };
+    const text = serializeToolResult(await market(args), "current", "arc_market", args);
+    expect(text).toContain(`"stats":${JSON.stringify(wire.stats)}`);
+    expect(text).toContain(`"book":${JSON.stringify(wire.book)}`);
+  } finally {
+    clock.mockRestore();
+  }
 });
