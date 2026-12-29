@@ -637,3 +637,28 @@ it("accepts missing Phoenix overlays, but rejects invalid market history and mis
   remote.mockResolvedValueOnce(Response.json({ ...data, venue: "spot" }));
   expect((await app.request(path.replace("phoenix", "spot"))).status).toBe(503);
 });
+
+it("bounds transient read retries, preserves the deadline and never retries writes or denials", async () => {
+  const { authorize, remote, deps } = fixture();
+  await authorize("pair", ["finance:read", "swap:propose"]);
+  remote.mockClear();
+  const read = () => readArcFinance(deps, actor, "a", {}, enabled, remote);
+  for (const [status, reason] of [[401, "auth"], [403, "forbidden"], [429, "rate"]] as const) {
+    remote.mockResolvedValueOnce(new Response(null, { status }));
+    await expect(read()).rejects.toMatchObject({ reason });
+    expect(remote).toHaveBeenCalledTimes(1);
+    remote.mockClear();
+  }
+  remote.mockResolvedValueOnce(new Response(null, { status: 503 }))
+    .mockResolvedValueOnce(new Response(null, { status: 502 }));
+  await expect(read()).rejects.toMatchObject({ reason: "service" });
+  expect(remote).toHaveBeenCalledTimes(2);
+  expect(remote.mock.calls[0]?.[1]?.signal).toBe(remote.mock.calls[1]?.[1]?.signal);
+  remote.mockClear();
+  remote.mockResolvedValueOnce(new Response(null, { status: 503 }));
+  await expect(proposeArc(deps, actor, "a", {
+    kind: "swap", requestId: randomUUID(), inputMint: "1".repeat(32),
+    outputMint: "So11111111111111111111111111111111111111112", amount: "1", slippageBps: 50,
+  }, enabled, remote)).rejects.toMatchObject({ reason: "service" });
+  expect(remote).toHaveBeenCalledTimes(1);
+});

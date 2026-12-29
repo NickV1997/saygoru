@@ -1,4 +1,8 @@
-import { ArcFinanceInput, ArcProposalToolInput } from "@saygoru/contracts";
+import {
+  ArcRequestError,
+  ArcFinanceInput,
+  ArcProposalToolInput,
+} from "@saygoru/contracts";
 import { runAsTenant } from "@saygoru/db";
 import { publishMessage } from "./run-messages.js";
 import { ArcMarketToolInput, marketChart } from "./arc-market-input.js";
@@ -7,12 +11,21 @@ import type { RunContext, RunSource } from "./run-context.js";
 import type { ToolCall } from "./run-tool-gate.js";
 
 type ArcContext = Pick<RunContext, "deps" | "run" | "bot" | "thread"> & {
-  source: Pick<RunSource, "ownerStartedRun" | "messagingChannelRun" | "peerMessage">;
+  source: Pick<
+    RunSource,
+    "ownerStartedRun" | "messagingChannelRun" | "peerMessage"
+  >;
 };
 
-function privateOwnerChat({ run, bot, thread, source }: ArcContext) {
-  return (
-    source.ownerStartedRun &&
+async function privateArcContext({
+  run,
+  bot,
+  thread,
+  source,
+  deps,
+}: ArcContext) {
+  const eligible =
+    (run.trigger === "routine" ? !!run.routineId : source.ownerStartedRun) &&
     !source.messagingChannelRun &&
     !source.peerMessage &&
     !thread.groupId &&
@@ -25,14 +38,28 @@ function privateOwnerChat({ run, bot, thread, source }: ArcContext) {
     run.spaceId === bot.spaceId &&
     run.spaceId === thread.spaceId &&
     run.userId === bot.userId &&
-    run.userId === thread.userId
-  );
+    run.userId === thread.userId;
+  if (!eligible || run.trigger !== "routine") return eligible;
+  const { userId, spaceId, botId, routineId } = run;
+  if (!routineId) return false;
+  // Only owner-scoped schedules, never externally driven watches.
+  try {
+    const routine = await runAsTenant({ userId, spaceId }, () =>
+      deps.prisma.routine.findFirst({
+        where: { id: routineId, userId, spaceId, botId },
+        select: { watch: true },
+      }),
+    );
+    return routine?.watch === null;
+  } catch {
+    return false;
+  }
 }
 
 // Presence is only a discovery hint. The handler verifies the live session and scope on each call.
 export async function arcAvailable(ctx: ArcContext) {
   const { deps, run, bot } = ctx;
-  if (!deps.readArcFinance || !privateOwnerChat(ctx)) return false;
+  if (!deps.readArcFinance || !(await privateArcContext(ctx))) return false;
   const { userId, spaceId } = run;
   try {
     return Boolean(
@@ -56,7 +83,8 @@ export async function arcFinanceTool(ctx: RunContext, call: ToolCall) {
     call,
     "wallet",
     readArcFinance && page.success
-      ? (deps, actor, agentId) => readArcFinance(deps, actor, agentId, page.data)
+      ? (deps, actor, agentId) =>
+          readArcFinance(deps, actor, agentId, page.data)
       : undefined,
   );
 }
@@ -83,7 +111,9 @@ export async function arcMarketTool(ctx: RunContext, call: ToolCall) {
           const result = await readArcMarket(deps, actor, agentId, query);
           if (!chart) return result;
           const block = marketChart(query, result);
-          const message = await publishMessage(ctx.deps, ctx.run, "bot", [block]).catch(() => null);
+          const message = await publishMessage(ctx.deps, ctx.run, "bot", [
+            block,
+          ]).catch(() => null);
           // Keep the attachment receipt visible when the runtime clips long candle windows.
           return { chartAttached: Boolean(message), ...(result as object) };
         }
@@ -99,7 +129,8 @@ export async function arcProposalTool(ctx: RunContext, call: ToolCall) {
     call,
     "proposal",
     proposeArc && input.success
-      ? (deps, actor, agentId) => proposeArc(deps, actor, agentId, input.data.draft)
+      ? (deps, actor, agentId) =>
+          proposeArc(deps, actor, agentId, input.data.draft)
       : undefined,
   );
 }
@@ -118,10 +149,12 @@ async function invokeArc(
   const unavailable = {
     error: `Arc ${kind} unavailable. Check this agent's Arc connection and permission.`,
   };
-  if (!handler || !privateOwnerChat(ctx)) return call.finish(unavailable);
+  if (!handler || !(await privateArcContext(ctx)))
+    return call.finish(unavailable);
   const { userId, spaceId } = run;
   try {
-    if (await ctx.trust.receivedOutsideMessage()) return call.finish(unavailable);
+    if (await ctx.trust.receivedOutsideMessage())
+      return call.finish(unavailable);
     const data = await runAsTenant({ userId, spaceId }, async () => {
       const user = await prisma.user.findUnique({
         where: { id: userId },
@@ -135,7 +168,24 @@ async function invokeArc(
       );
     });
     return call.finish(data);
-  } catch {
-    return call.finish(unavailable);
+  } catch (error) {
+    const reasons = {
+      access: "Check this agent's Arc connection and permission.",
+      auth: "Arc rejected the credential (401). Check pairing or expiry.",
+      forbidden: "Arc denied this action (403). Check permissions.",
+      rate: "Rate limited (429). Wait before retrying.",
+      timeout: "Request timed out.",
+      network: "Network request failed.",
+      service: "Arc or its provider returned a server error.",
+      invalid: "Response failed validation. Do not use it.",
+      rejected: "Arc rejected the request.",
+    };
+    const reason =
+      error instanceof ArcRequestError
+        ? reasons[error.reason]
+        : error instanceof Error && error.name === "ZodError"
+          ? reasons.invalid
+          : "Unexpected failure.";
+    return call.finish({ error: `Arc ${kind} unavailable. ${reason}` });
   }
 }

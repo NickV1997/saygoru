@@ -1,16 +1,24 @@
+import { ArcRequestError } from "@saygoru/contracts";
 import { expect, it, vi } from "vitest";
 import { arcAvailable } from "./arc-finance.js";
 import { partitionTools } from "./builtin-tool-bridge.js";
 import type { RunContext } from "./run-context.js";
 import type { ToolCall } from "./run-tool-gate.js";
-import { READ_ONLY_AGENT_TOOLS, selectBuiltinToolsForRun } from "./run-tool-selection.js";
+import {
+  READ_ONLY_AGENT_TOOLS,
+  selectBuiltinToolsForRun,
+} from "./run-tool-selection.js";
 import { integrationTools } from "./run-tools-integrations.js";
 
 const owner = { userId: "owner", spaceId: "space" };
 function fixture() {
   const readArcFinance = vi.fn().mockResolvedValue({ total: 45 });
-  const readArcDiscovery = vi.fn().mockResolvedValue({ tokens: [], predictions: null });
-  const readArcMarket = vi.fn().mockResolvedValue({ summary: "market summary" });
+  const readArcDiscovery = vi
+    .fn()
+    .mockResolvedValue({ tokens: [], predictions: null });
+  const readArcMarket = vi
+    .fn()
+    .mockResolvedValue({ summary: "market summary" });
   const findFirst = vi.fn().mockResolvedValue({ id: "binding" });
   const prisma = {
     secret: { findFirst },
@@ -23,7 +31,13 @@ function fixture() {
     bot: { ...owner, id: "bot" },
     thread: { ...owner, id: "chat", botId: "bot" },
     source: { ownerStartedRun: true },
-    deps: { readArcFinance, readArcMarket, readArcDiscovery, prisma, secretStore: {} },
+    deps: {
+      readArcFinance,
+      readArcMarket,
+      readArcDiscovery,
+      prisma,
+      secretStore: {},
+    },
     trust: { receivedOutsideMessage: async () => false },
   } as unknown as RunContext;
   const invoke = (args = {}) =>
@@ -72,9 +86,13 @@ it("lists Arc and Plaid independently and only offers Arc in private owner turns
         plaidAccess,
       }),
     ).listed.filter((t) =>
-      ["arc_finance", "arc_market", "arc_discovery", "arc_propose", "read_finances"].includes(
-        t.name,
-      ),
+      [
+        "arc_finance",
+        "arc_market",
+        "arc_discovery",
+        "arc_propose",
+        "read_finances",
+      ].includes(t.name),
     );
   expect(tools(true, true).map((t) => t.name)).toEqual([
     "arc_finance",
@@ -145,8 +163,14 @@ it("discovers only this bot's binding and passes trusted actor data to the reade
 
 it("accepts only bounded section-specific finance pages", async () => {
   const { invoke, readArcFinance } = fixture();
-  for (const args of [{ limit: 1 }, { section: "transactions", offset: 2 }, { section: "transactions", before: "bad" },
-    { section: "holdings", offset: -1 }, { section: "positions", limit: 51 }, { section: "holdings", wallet: "other" }]) {
+  for (const args of [
+    { limit: 1 },
+    { section: "transactions", offset: 2 },
+    { section: "transactions", before: "bad" },
+    { section: "holdings", offset: -1 },
+    { section: "positions", limit: 51 },
+    { section: "holdings", wallet: "other" },
+  ]) {
     await invoke(args);
   }
   expect(readArcFinance).not.toHaveBeenCalled();
@@ -176,7 +200,9 @@ it("passes only strict market queries and trusted actor data, and masks reader e
     query,
   );
   readArcMarket.mockRejectedValueOnce(new Error("sensitive"));
-  expect(await market({ venue: "spot", symbol: "ETH", interval: "1d" })).toEqual({
+  expect(
+    await market({ venue: "spot", symbol: "ETH", interval: "1d" }),
+  ).toEqual({
     error: expect.stringMatching(/^Arc market unavailable\./),
   });
   expect(readArcMarket).toHaveBeenCalledTimes(2);
@@ -220,7 +246,8 @@ it("dispatches only strict proposals from a private owner chat without outside s
   const { ctx } = fixture();
   const receipt = {
     status: "draft",
-    reviewUrl: "https://arc.example/agent/review?id=ae6edb1c-e525-47e4-a779-e04c8c494c99",
+    reviewUrl:
+      "https://arc.example/agent/review?id=ae6edb1c-e525-47e4-a779-e04c8c494c99",
   };
   const propose = vi.fn().mockResolvedValue(receipt);
   ctx.deps.proposeArc = propose;
@@ -286,14 +313,23 @@ it("forwards exact Jupiter swap terms only, never metadata or signing payloads",
   };
   const invoke = (terms: object) =>
     integrationTools.arc_propose!(ctx, {
-      args: { draft: terms },
+      args: { draft: terms } as ToolCall["args"],
       finish: async (value: unknown) => value,
-    } as ToolCall);
-  for (const extra of [{ decimals: 9 }, { transaction: "opaque" }, { verified: true }])
+    } satisfies Pick<ToolCall, "args" | "finish"> as ToolCall);
+  for (const extra of [
+    { decimals: 9 },
+    { transaction: "opaque" },
+    { verified: true },
+  ])
     expect(await invoke({ ...draft, ...extra })).toHaveProperty("error");
   expect(propose).not.toHaveBeenCalled();
   await invoke(draft);
-  expect(propose).toHaveBeenCalledWith(expect.anything(), expect.objectContaining(owner), "bot", draft);
+  expect(propose).toHaveBeenCalledWith(
+    expect.anything(),
+    expect.objectContaining(owner),
+    "bot",
+    draft,
+  );
 });
 
 it("passes exact SPL drafts without accepting supplied token-program or account metadata", async () => {
@@ -309,9 +345,9 @@ it("passes exact SPL drafts without accepting supplied token-program or account 
   };
   const invoke = (changes: object) =>
     integrationTools.arc_propose!(ctx, {
-      args: { draft: { ...draft, ...changes } },
+      args: { draft: { ...draft, ...changes } } as ToolCall["args"],
       finish: async (value: unknown) => value,
-    } as ToolCall);
+    } satisfies Pick<ToolCall, "args" | "finish"> as ToolCall);
   for (const changes of [
     { tokenProgram: "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA" },
     { destinationTokenAccount: draft.recipient },
@@ -333,12 +369,21 @@ it("passes exact SPL drafts without accepting supplied token-program or account 
 it("publishes only public candles inline when requested without changing the Arc query", async () => {
   const { market, readArcMarket } = fixture();
   const messages = await import("./run-messages.js");
-  const publish = vi.spyOn(messages, "publishMessage").mockResolvedValue({} as never);
+  const publish = vi
+    .spyOn(messages, "publishMessage")
+    .mockResolvedValue({} as never);
   try {
     const data = {
       ...query,
       positions: [{ side: "long", size: "654.321", entry: 105 }],
-      candles: [3600, 7200].map(time => ({ time, open: 100, close: 101, high: 102, low: 99, volume: 3 })),
+      candles: [3600, 7200].map((time) => ({
+        time,
+        open: 100,
+        close: 101,
+        high: 102,
+        low: 99,
+        volume: 3,
+      })),
     };
     readArcMarket.mockResolvedValue(data);
     await market(query);
@@ -373,7 +418,9 @@ it("publishes only public candles inline when requested without changing the Arc
           return market(args);
         },
       },
-    } as unknown as Parameters<typeof toAgentTools>[1]).find((t) => t.name === "arc_market")!;
+    } as unknown as Parameters<typeof toAgentTools>[1]).find(
+      (t) => t.name === "arc_market",
+    )!;
     const args = validateToolArguments(tool, {
       type: "toolCall",
       id: "chart-test",
@@ -382,19 +429,99 @@ it("publishes only public candles inline when requested without changing the Arc
     });
     const receipt = await tool.execute("chart-test", args);
     expect(receipt.details).toMatchObject({ chartAttached: true });
-    expect(receipt.content[0]).toMatchObject({ text: expect.stringContaining('"chartAttached":true') });
+    expect(receipt.content[0]).toMatchObject({
+      text: expect.stringContaining('"chartAttached":true'),
+    });
     expect(publish).toHaveBeenCalledTimes(1);
     expect(readArcMarket.mock.calls.at(-1)?.[3]).toEqual(query);
     const { MessageBlock } = await import("@saygoru/contracts");
-    const block = MessageBlock.parse(JSON.parse(JSON.stringify(publish.mock.calls[0]![3][0])));
+    const block = MessageBlock.parse(
+      JSON.parse(JSON.stringify(publish.mock.calls[0]![3][0])),
+    );
     if (block.kind !== "chart") throw new Error("Expected a chart");
     expect(JSON.stringify(block)).not.toContain("654.321");
     const { buildPlotParts } = await import("./plot-tool.js");
     const { JSDOM } = await import("jsdom");
-    const plot = buildPlotParts(block.spec as never, block.data, new JSDOM("").window.document);
+    const plot = buildPlotParts(
+      block.spec as never,
+      block.data,
+      new JSDOM("").window.document,
+    );
     expect(plot.svg.outerHTML).not.toContain("NaN");
-    expect(plot.svg.querySelectorAll('g[aria-label="rule"] line').length).toBe(200);
+    expect(plot.svg.querySelectorAll('g[aria-label="rule"] line').length).toBe(
+      200,
+    );
   } finally {
     publish.mockRestore();
   }
+});
+
+it("reports rate limits without leaking the provider error", async () => {
+  const { market, readArcMarket } = fixture();
+  readArcMarket.mockRejectedValueOnce(
+    Object.assign(new ArcRequestError("rate"), { message: "private" }),
+  );
+  expect(await market(query)).toEqual({
+    error: "Arc market unavailable. Rate limited (429). Wait before retrying.",
+  });
+});
+
+it("supports scoped reads and unsigned drafts on private schedules", async () => {
+  const { ctx, invoke, discovery, market } = fixture();
+  Object.assign(ctx.run, {
+    trigger: "routine",
+    routineId: "r",
+  });
+  ctx.source.ownerStartedRun = false;
+  const lookup = vi.fn().mockResolvedValue({ watch: null });
+  Object.assign(ctx.deps.prisma, { routine: { findFirst: lookup } });
+  expect(await arcAvailable(ctx)).toBe(true);
+  const listed = selectBuiltinToolsForRun({
+    graphicalToolsAllowed: false,
+    semanticMemoryEnabled: false,
+    trigger: "routine",
+    groupId: null,
+    messagingChannelRun: false,
+    arcAccess: "scheduled",
+  });
+  expect(listed.map((t) => t.name).filter((n) => n.startsWith("arc_"))).toEqual(
+    ["arc_finance", "arc_market", "arc_discovery", "arc_propose"],
+  );
+  expect(await invoke()).toEqual({ total: 45 });
+  expect(await discovery()).toHaveProperty("tokens");
+  expect(
+    await market({ venue: "phoenix", symbol: "SOL", interval: "5m" }),
+  ).toHaveProperty("summary");
+  const propose = vi.fn().mockResolvedValue({ status: "draft" });
+  ctx.deps.proposeArc = propose;
+  const draft = () =>
+    integrationTools.arc_propose!(ctx, {
+      args: {
+        draft: {
+          kind: "prediction",
+          requestId: "f6dd1880-ce73-4820-bcab-b05504cffedf",
+          marketId: "market",
+          outcome: "no",
+          amountUsd: "4.50",
+        },
+      },
+      finish: async (value: unknown) => value,
+    } as unknown as ToolCall);
+  expect(await draft()).toEqual({ status: "draft" });
+  expect(lookup).toHaveBeenCalledWith({
+    where: { ...owner, id: "r", botId: "bot" },
+    select: { watch: true },
+  });
+  lookup.mockResolvedValue({ watch: {} });
+  expect(await draft()).toHaveProperty("error");
+  lookup.mockResolvedValue(null);
+  expect(await arcAvailable(ctx)).toBe(false);
+  expect(await invoke()).toHaveProperty("error");
+  lookup.mockResolvedValue({ watch: null });
+  Object.assign(ctx.thread, { groupId: "group" });
+  expect(await draft()).toHaveProperty("error");
+  Object.assign(ctx.thread, { groupId: null });
+  Object.assign(ctx.run, { routineId: null });
+  expect(await draft()).toHaveProperty("error");
+  expect(propose).toHaveBeenCalledTimes(1);
 });

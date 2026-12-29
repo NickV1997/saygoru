@@ -4,6 +4,7 @@ import {
   type Actor,
   type ArcBinding,
   type ArcGrant,
+  ArcRequestError,
   ArcFinanceInput,
   ArcMarketInput,
   ArcProposalInput,
@@ -18,7 +19,7 @@ import { parseArcOrigin } from "@saygoru/contracts/content-security-policy";
 import { type PrismaClient, runAsTenant } from "@saygoru/db";
 import type { Hono } from "hono";
 
-import { readBoundedBody } from "./http-body.js";
+import { cancelBody, readBoundedBody } from "./http-body.js";
 
 const { actions, identifier, binding, grant, pair, session } = arcSchemas;
 
@@ -413,7 +414,7 @@ async function authorizedRequest(
   draft?: ArcProposalInput,
 ) {
   const arc = config(env);
-  const denied = new Error("Arc finance unavailable");
+  const denied = new ArcRequestError("access");
   if (!arc || !identifier.safeParse(agentId).success) throw denied;
   const bot = await deps.prisma.bot.findFirst({
     where: {
@@ -443,22 +444,46 @@ async function authorizedRequest(
     Date.parse(active.expiresAt) <= Date.now()
   )
     throw denied;
-  const response = await request(`${arc.origin}/api/agent/${path}`, {
-    method: draft ? "POST" : "GET",
-    body: draft ? JSON.stringify(draft) : undefined,
-    redirect: "error",
-    cache: "no-store",
-    signal: AbortSignal.timeout(20000),
-    headers: {
-      authorization: `Bearer ${active.token}`,
-      ...(draft ? { "content-type": "application/json" } : {}),
-    },
-  });
-  if (response.status !== 200 && !(draft && response.status === 201))
-    throw denied;
-  const data: unknown = JSON.parse(
-    (await readBoundedBody(response, 768 * 1024)) ?? "",
-  );
+  const signal = AbortSignal.timeout(20000);
+  async function send(retry: boolean): Promise<unknown> {
+    try {
+      const response = await request(`${arc!.origin}/api/agent/${path}`, {
+        method: draft ? "POST" : "GET",
+        body: draft ? JSON.stringify(draft) : undefined,
+        redirect: "error",
+        cache: "no-store",
+        signal,
+        headers: {
+          authorization: `Bearer ${active!.token}`,
+          ...(draft ? { "content-type": "application/json" } : {}),
+        },
+      });
+      const status = response.status;
+      if (status === 200 || (draft && status === 201))
+        return JSON.parse((await readBoundedBody(response, 768 * 1024)) ?? "");
+      cancelBody(response.body);
+      if (retry && [502, 503, 504].includes(status) && !response.headers.has("retry-after"))
+        return retryRead();
+      throw new ArcRequestError(status === 401 ? "auth" : status === 403 ? "forbidden" :
+        status === 429 ? "rate" : status >= 500 ? "service" : "rejected");
+    } catch (error) {
+      if (error instanceof ArcRequestError) throw error;
+      if (signal.aborted || (error instanceof Error && error.name === "TimeoutError"))
+        throw new ArcRequestError("timeout");
+      if (error instanceof SyntaxError) throw new ArcRequestError("invalid");
+      if (retry && error instanceof TypeError) return retryRead();
+      throw new ArcRequestError("network");
+    }
+  }
+  async function retryRead() {
+    await new Promise(resolve => setTimeout(resolve, 250));
+    if (signal.aborted) throw new ArcRequestError("timeout");
+    if (Date.parse(active!.expiresAt) <= Date.now() ||
+        (await storage(deps, actor, agentId)).current?.session?.token !== active!.token)
+      throw denied;
+    return send(false);
+  }
+  const data = await send(!draft);
   if (
     Date.parse(active.expiresAt) <= Date.now() ||
     (await storage(deps, actor, agentId)).current?.session?.token !==
@@ -515,7 +540,7 @@ export async function readArcMarket(
     symbol !== query.symbol ||
     interval !== query.interval
   )
-    throw new Error("Invalid market data");
+    throw new ArcRequestError("invalid");
   return {
     ...data,
     summary: {

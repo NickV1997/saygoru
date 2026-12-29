@@ -522,3 +522,29 @@ function ArcDiscovery({ agentId }: { agentId: string }) {
     </>
   );
 }
+
+// Never accept review targets or approval decisions from chat text or postMessage.
+export function ArcChatCard({ agentId }: { agentId: string }) {
+  const status = useArcStatus(agentId);
+  const origin = parseArcOrigin(status.data?.reviewOrigin);
+  const enabled = Boolean(origin && !status.isError && status.data?.connected &&
+    status.data.scopes.some(scope => scope.endsWith(":propose")));
+  const list = useArcProposals(agentId, enabled);
+  const [now, tick] = useState(Date.now);
+  useEffect(() => {
+    if (!list.data?.proposals.length) return;
+    const timer = setInterval(() => tick(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [list.data]);
+  if (!enabled || list.isError) return null;
+  const item = list.data?.proposals.find(p => Date.parse(p.expiresAt) > Math.max(now, Date.now()) &&
+    /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(p.id) &&
+    p.reviewUrl === `${origin}/agent/review?id=${p.id}`);
+  if (!item) return null;
+  return <details key={item.id} open className="pointer-events-auto mx-auto max-w-lg rounded-xl border bg-background p-3 shadow-lg">
+    <summary className="cursor-pointer text-sm font-semibold"><Trans>Pending transaction · Review before signing</Trans></summary>
+    <p className="text-xs">Draft expires {new Date(item.expiresAt).toLocaleString()} · {Math.max(0,Math.ceil((Date.parse(item.expiresAt)-Date.now())/1000))}s left. Signing may expire sooner.</p>
+    <iframe title="Arc transaction review" src={item.reviewUrl} referrerPolicy="no-referrer"
+      className="mt-2 h-[46dvh] w-full rounded-lg border-0" />
+  </details>;
+}

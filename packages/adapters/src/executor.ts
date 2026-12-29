@@ -1284,7 +1284,7 @@ export function createRunExecutor(executorDeps: ExecutorDeps) {
               !thread.externalConversationId &&
               run.trigger !== "webhook" &&
               storedConnections.some((c) => c.connectorId === "resume" && c.status === "connected"),
-            arcAccess,
+            arcAccess: arcAccess && run.trigger === "routine" ? "scheduled" : arcAccess,
             plaidAccess: plaidRole !== "none",
             voiceCall,
             disabledBuiltinTools: bot.peerIsolation
@@ -1807,7 +1807,10 @@ export function createRunExecutor(executorDeps: ExecutorDeps) {
                 workspaceInstruction,
                 agentEnvironmentInstruction,
                 botDirectory,
-                pluginLine,
+                pluginLine:
+                  peerMessage
+                    ? `${pluginLine} Arc tools are native, not Composio. This run cannot access Arc by design. For Arc requests, report a context restriction, not an outage; ask the owner to message this bot directly in private. Do not use substitutes.`
+                    : pluginLine,
                 agentSkillsLine,
                 taughtSkillsLine,
                 replyGuidance: runReplyGuidance(run.trigger),

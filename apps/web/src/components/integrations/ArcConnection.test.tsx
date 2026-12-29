@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { ArcAgentPicker, ArcConnection, useArcStatus } from "./ArcConnection";
+import { ArcChatCard, ArcAgentPicker, ArcConnection, useArcStatus } from "./ArcConnection";
 
 vi.mock("../../lib/rpc", () => ({
   withSpaceHeaders: (headers: HeadersInit) => new Headers(headers),
@@ -432,4 +432,18 @@ it("offers bot creation on a fresh account and requires a choice outside an agen
   });
   expect(select).toHaveBeenCalledWith("a");
   expect(api).not.toHaveBeenCalled();
+});
+
+it("embeds only a verified pending review in private chat", async () => {
+  api.mockReset().mockResolvedValueOnce(grant()).mockResolvedValueOnce(Response.json({proposals:[
+    {...pending(), reviewUrl:"https://arc.example.evil/agent/review?id="+id},pending()]}));
+  await act(async()=> root.render(<QueryClientProvider client={client}><ArcChatCard agentId="bot" /></QueryClientProvider>));
+  await advance(20);
+  await advance(20);
+  expect(host.querySelector("iframe")?.src).toBe(reviewUrl);
+  expect(host.textContent).toContain("Draft expires");
+  api.mockImplementation(async () => Response.json({proposals:[{...pending(),expiresAt:new Date(0).toISOString()}]}));
+  await advance(16000);
+  expect(host.querySelector("iframe")).toBeNull();
+  expect(open).not.toHaveBeenCalled();
 });

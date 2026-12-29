@@ -91,6 +91,7 @@ import { ChatContextMenu } from "./shell/chat-context-menu";
 import { ChatHeader } from "./shell/chat-header";
 import { FALLBACK_BOT_COLOR } from "./shell/chat-shared";
 import type { CommandPaletteAction } from "./shell/command-palette";
+import { ArcChatCard } from "../components/integrations/ArcConnection";
 import { Composer } from "./shell/composer";
 import { ComputerOverlay } from "./shell/computer-overlay";
 import { ComputerPanel } from "./shell/computer-panel";
@@ -1297,6 +1298,7 @@ function SpaceShell() {
                 </Button>
               </div>
             )}
+            {!inGroup && !inWizard && active && <ArcChatCard key={active.id} agentId={active.id} />}
             <Composer
               key={inGroup ? `group:${groupId}` : `bot:${active?.id}`}
               draftKey={inGroup ? `group:${groupId}` : `bot:${active?.id}`}

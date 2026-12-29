@@ -10,7 +10,10 @@ import { selectMemoryTools } from "./memory-tools.js";
 import { filterImageReturningComputerTools } from "./model-vision.js";
 import { TEAM_BRIDGE_TOOL_NAMES } from "./run-tools-team-bridge.js";
 import { USER_COMPUTER_SCREEN_TOOLS } from "./run-tools-user-computer.js";
-import { filterBuiltinToolsForRun, filterBuiltinToolsForThread } from "./schedule-tools.js";
+import {
+  filterBuiltinToolsForRun,
+  filterBuiltinToolsForThread,
+} from "./schedule-tools.js";
 
 export const READ_ONLY_AGENT_TOOLS = new Set([
   "x_read_post",
@@ -46,9 +49,15 @@ export const READ_ONLY_AGENT_TOOLS = new Set([
 ]);
 
 /** Offered only to a user who connected a wallet. */
-const PURCHASE_TOOL_NAMES = new Set(["request_purchase", "purchase_status", "paid_request"]);
+const PURCHASE_TOOL_NAMES = new Set([
+  "request_purchase",
+  "purchase_status",
+  "paid_request",
+]);
 
-export const BUILTIN_AGENT_TOOL_NAMES = new Set(builtinAgentTools.map((tool) => tool.name));
+export const BUILTIN_AGENT_TOOL_NAMES = new Set(
+  builtinAgentTools.map((tool) => tool.name),
+);
 
 const FLEET_TOOL_NAMES_SET: ReadonlySet<string> = new Set(FLEET_TOOL_NAMES);
 
@@ -64,7 +73,9 @@ export const PEER_TOOL_NAMES = new Set<string>([
   "message_agent",
 ]);
 
-export const FLEET_WRITE_TOOL_NAMES_SET: ReadonlySet<string> = new Set(FLEET_WRITE_TOOL_NAMES);
+export const FLEET_WRITE_TOOL_NAMES_SET: ReadonlySet<string> = new Set(
+  FLEET_WRITE_TOOL_NAMES,
+);
 
 /**
  * The creation intro asks what the bot is for and records the answer on its own profile.
@@ -118,7 +129,7 @@ export function selectBuiltinToolsForRun(options: {
   /** The run's user connected a payment wallet. */
   paymentWalletEnabled?: boolean;
   resumeAccess?: boolean;
-  arcAccess?: boolean;
+  arcAccess?: boolean | "scheduled";
   plaidAccess?: boolean;
   xAccess?: "public" | "user";
   mediaImagesEnabled?: boolean;
@@ -137,13 +148,19 @@ export function selectBuiltinToolsForRun(options: {
   teamComputerBridge?: boolean;
 }) {
   const disabled = disabledBuiltinToolSet(options.disabledBuiltinTools);
-  const ownerStartedRun = isOwnerStartedRun(options.trigger, Boolean(options.followUpFromUser));
+  const ownerStartedRun = isOwnerStartedRun(
+    options.trigger,
+    Boolean(options.followUpFromUser),
+  );
   return selectCloudAgentTools(
     selectMemoryTools(
       filterBuiltinToolsForRun(
         filterBuiltinToolsForThread(
           filterPageBrowserTools(
-            filterImageReturningComputerTools(builtinAgentTools, options.graphicalToolsAllowed),
+            filterImageReturningComputerTools(
+              builtinAgentTools,
+              options.graphicalToolsAllowed,
+            ),
             options.pageBrowserAllowed ?? options.graphicalToolsAllowed,
           ),
           options.groupId,
@@ -157,23 +174,33 @@ export function selectBuiltinToolsForRun(options: {
   ).filter(
     (tool) =>
       !disabled.has(tool.name) &&
-      (tool.name !== "pair_team_computer" || options.wizardComputerPairing === true) &&
+      (tool.name !== "pair_team_computer" ||
+        options.wizardComputerPairing === true) &&
       (!tool.name.startsWith("x_") ||
-        (!!options.xAccess && (tool.name !== "x_publish_post" || options.xAccess === "user"))) &&
+        (!!options.xAccess &&
+          (tool.name !== "x_publish_post" || options.xAccess === "user"))) &&
       (!["get_uploaded_resume", "save_resume"].includes(tool.name) ||
         options.resumeAccess === true) &&
-      (!["arc_finance", "arc_market", "arc_discovery", "arc_propose"].includes(tool.name) ||
-        (options.arcAccess &&
-          ownerStartedRun &&
+      (!["arc_finance", "arc_market", "arc_discovery", "arc_propose"].includes(
+        tool.name,
+      ) ||
+        (((options.arcAccess === true && ownerStartedRun) ||
+          (options.arcAccess === "scheduled" &&
+            options.trigger === "routine")) &&
           !options.groupId &&
           !options.messagingChannelRun)) &&
       (tool.name !== "read_finances" ||
-        (options.plaidAccess && !options.groupId && !options.messagingChannelRun)) &&
-      (options.trigger !== "created" || CREATED_RUN_TOOL_NAMES.has(tool.name)) &&
+        (options.plaidAccess &&
+          !options.groupId &&
+          !options.messagingChannelRun)) &&
+      (options.trigger !== "created" ||
+        CREATED_RUN_TOOL_NAMES.has(tool.name)) &&
       (!FLEET_TOOL_NAMES_SET.has(tool.name) ||
         (Boolean(options.fleetManagement) && ownerStartedRun)) &&
-      (tool.name !== "save_shared_memory" || (ownerStartedRun && !options.groupId)) &&
-      (ownerStartedRun || (tool.name !== "update_preferences" && tool.name !== "feedback")) &&
+      (tool.name !== "save_shared_memory" ||
+        (ownerStartedRun && !options.groupId)) &&
+      (ownerStartedRun ||
+        (tool.name !== "update_preferences" && tool.name !== "feedback")) &&
       (options.paymentWalletEnabled || !PURCHASE_TOOL_NAMES.has(tool.name)) &&
       (options.mediaImagesEnabled || tool.name !== "generate_image") &&
       (options.mediaVideoEnabled || tool.name !== "generate_video") &&
@@ -191,7 +218,8 @@ export function selectBuiltinToolsForRun(options: {
       // A team meeting belongs to everyone in it: no single agent hangs it up.
       ((options.voiceCall && !options.groupId) || tool.name !== "end_call") &&
       (options.userComputer ||
-        (tool.name !== "user_computer_shell" && !USER_COMPUTER_SCREEN_TOOLS.has(tool.name))) &&
+        (tool.name !== "user_computer_shell" &&
+          !USER_COMPUTER_SCREEN_TOOLS.has(tool.name))) &&
       (options.teamComputerBridge || !TEAM_BRIDGE_TOOL_NAMES.has(tool.name)) &&
       // Already on a call, or reached through a messaging channel that cannot ring.
       ((options.phoneCallsEnabled &&
@@ -233,6 +261,10 @@ export function filterPageBrowserTools<T extends { name: string }>(
 }
 
 /** The fleet tools this run was offered, the same decision as tool selection. */
-export function offeredFleetTools(tools: readonly { name: string }[]): string[] {
-  return tools.map((tool) => tool.name).filter((name) => FLEET_TOOL_NAMES_SET.has(name));
+export function offeredFleetTools(
+  tools: readonly { name: string }[],
+): string[] {
+  return tools
+    .map((tool) => tool.name)
+    .filter((name) => FLEET_TOOL_NAMES_SET.has(name));
 }

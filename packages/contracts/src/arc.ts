@@ -410,3 +410,12 @@ export type ArcReviewedProposal = z.infer<
 export type ArcPendingProposal = z.infer<
   typeof arcPending
 >["proposals"][number];
+
+// Never forward upstream bodies, exception text or validation inputs to a tool.
+export class ArcRequestError extends Error {
+  readonly reason: "access" | "auth" | "forbidden" | "rate" | "timeout" | "network" | "service" | "invalid" | "rejected";
+  constructor(reason: ArcRequestError["reason"]) {
+    super("Arc finance unavailable");
+    this.reason = reason;
+  }
+}
