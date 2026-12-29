@@ -3,7 +3,7 @@ import { EncryptedSecretStore } from "@saygoru/adapters";
 import type { PrismaClient } from "@saygoru/db";
 import { Hono } from "hono";
 import { expect, it, vi } from "vitest";
-import { mountArcRoutes, proposeArc, readArcFinance } from "./arc.js";
+import { arcExecutorHandlers, mountArcRoutes, proposeArc, readArcFinance, readArcMarket, readArcDiscovery } from "./arc.js";
 
 const origin = "https://arc.example";
 const secret = "x".repeat(32);
@@ -661,4 +661,8 @@ it("bounds transient read retries, preserves the deadline and never retries writ
     outputMint: "So11111111111111111111111111111111111111112", amount: "1", slippageBps: 50,
   }, enabled, remote)).rejects.toMatchObject({ reason: "service" });
   expect(remote).toHaveBeenCalledTimes(1);
+});
+
+it("provides all four Arc operations to both run executors", () => {
+  expect(arcExecutorHandlers).toMatchObject({ proposeArc, readArcFinance, readArcMarket, readArcDiscovery });
 });

@@ -137,7 +137,7 @@ import { deleteAccountContent } from "./account-deletion.js";
 import { mountAccountExportRoute } from "./account-export.js";
 import { mountAccountImportRoute } from "./account-import.js";
 import { mountAppAssociation, nativePasskeys } from "./app-association.js";
-import { mountArcRoutes, proposeArc, readArcFinance } from "./arc.js";
+import { mountArcRoutes, arcExecutorHandlers } from "./arc.js";
 import { storeInboundAttachment } from "./artifacts.js";
 import { mountAuditExportRoute } from "./audit-export.js";
 import { clientBuildMiddleware, readDeployedWebBuild } from "./client-build.js";
@@ -564,8 +564,7 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
     ? new UserDevices({ prisma, forwardSecret: userDeviceSecret, hub: userDeviceHub })
     : undefined;
   const executor = createRunExecutor({
-    proposeArc,
-    readArcFinance,
+    ...arcExecutorHandlers,
     maxUploadSizeBytes: env.maxUploadSizeBytes,
     contextStrategy,
     prisma,
