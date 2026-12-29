@@ -26,7 +26,9 @@ const session = grant.extend({
     .regex(/^arc_agent_[A-Za-z0-9._~-]+$/)
     .max(4096),
 });
-const binding = pair.extend({
+const apiKey = z.string().length(53).regex(/^arc_agent_[A-Za-z0-9_-]{43}$/);
+const settingsAgentId = "saygoru" as const;
+const pairedBinding = pair.extend({
   pollProof: z
     .string()
     .regex(/^[a-f0-9]{64}$/)
@@ -36,7 +38,18 @@ const binding = pair.extend({
   session: session.optional(),
 });
 
+const binding = z.union([
+  z.object({
+    source: z.literal("settings"),
+    origin: z.string(),
+    scopes,
+    session: grant.extend({ agentId: z.literal(settingsAgentId), token: apiKey }),
+  }).strict(),
+  pairedBinding.strict(),
+]);
+
 const actions = {
+  connect: z.object({ apiKey }).strict(),
   status: z.object({}).strict(),
   start: z.object({ scopes }).strict(),
   poll: pair.strict(),
@@ -44,6 +57,7 @@ const actions = {
 };
 
 export const arcSchemas = {
+  settingsAgentId,
   actions,
   identifier,
   binding,

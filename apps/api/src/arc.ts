@@ -22,6 +22,12 @@ import { readBoundedBody } from "./http-body.js";
 
 const { actions, identifier, binding, grant, pair, session } = arcSchemas;
 
+// Settings keys name the integration, not the local bot. Local ownership is
+// enforced by the bot lookup and the owner/space/bot-bound secret record.
+function grantAgentId(saved: ArcBinding | null | undefined, localId: string) {
+  return saved && "source" in saved ? arcSchemas.settingsAgentId : localId;
+}
+
 function config(env: NodeJS.ProcessEnv) {
   const secret = env.ARC_PAIR_SECRET?.trim();
   const origin = parseArcOrigin(env.ARC_ORIGIN ?? (secret ? undefined : "https://arcinvest.app"));
@@ -239,13 +245,30 @@ export function mountArcRoutes(
             if (saved && saved.origin !== arc.origin) return conflict();
             const active = saved?.session;
             const matches = (value: ArcGrant) =>
-              value.agentId === agentId &&
+              value.agentId === grantAgentId(saved, agentId) &&
               saved &&
               value.scopes.length === saved.scopes.length &&
               value.scopes.every((s) => saved.scopes.includes(s)) &&
               Date.parse(value.expiresAt) > Date.now();
+            if ("apiKey" in input.data) {
+              if (active) return conflict();
+              const token = input.data.apiKey;
+              const res = await post("session", { action: "status" }, token);
+              if (res.status === 401 || res.status === 403 || res.status === 429)
+                return c.json({ error: "Arc key unavailable" }, res.status);
+              if (res.status !== 200) return unavailable();
+              const info = grant.parse(JSON.parse((await readBoundedBody(res, 4096)) ?? ""));
+              if (info.agentId !== arcSchemas.settingsAgentId || Date.parse(info.expiresAt) <= Date.now())
+                return c.json({ error: "Invalid Arc grant" }, 422);
+              if (!(await store.save({
+                source: "settings", origin: arc.origin, scopes: info.scopes,
+                session: { ...info, agentId: arcSchemas.settingsAgentId, token },
+              }))) return conflict();
+              return c.json({ connected: true });
+            }
             if (action === "disconnect") {
-              if (active) {
+              // Unlink an imported key locally; revoking it would disable other bots.
+              if (active && saved && !("source" in saved)) {
                 const res = await post(
                   "session",
                   { action: "revoke" },
@@ -315,7 +338,7 @@ export function mountArcRoutes(
                 id,
               });
             }
-            if (!("id" in input.data) || !saved || saved.id !== input.data.id)
+            if (!("id" in input.data) || !saved || !("id" in saved) || saved.id !== input.data.id)
               return c.json({ error: "Pairing not found" }, 404);
             if (active) return c.json({ connected: true });
             if (Boolean(saved.pollProof) === Boolean(arc.secret))
@@ -411,7 +434,7 @@ async function authorizedRequest(
   if (
     !active ||
     saved.origin !== arc.origin ||
-    active.agentId !== agentId ||
+    active.agentId !== grantAgentId(saved, agentId) ||
     !allowed ||
     Date.parse(active.expiresAt) <= Date.now()
   )

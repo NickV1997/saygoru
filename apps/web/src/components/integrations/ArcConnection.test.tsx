@@ -25,18 +25,12 @@ const disconnected = {
   connected: false,
   scopes: [],
 };
-const pair = {
-  url: "https://arc.example/agent/connect?id=ae6edb1c-e525-47e4-a779-e04c8c494c99",
-  id: "ae6edb1c-e525-47e4-a779-e04c8c494c99",
-};
 const host = document.createElement("div");
 let root: Root;
 let client: QueryClient;
 function Card({ id }: { id: string }) {
   const status = useArcStatus(id);
-  return status.data ? (
-    <ArcConnection key={id} agentId={id} status={status} />
-  ) : null;
+  return status.data ? <ArcConnection key={id} agentId={id} status={status} /> : null;
 }
 async function show(id = "a:1") {
   await act(async () =>
@@ -66,95 +60,67 @@ beforeEach(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   vi.stubGlobal("fetch", api);
   vi.stubGlobal("open", open);
+  document.body.append(host);
   root = createRoot(host);
   client = new QueryClient();
-  api
-    .mockResolvedValueOnce(Response.json(disconnected))
-    .mockResolvedValueOnce(Response.json(pair));
+  api.mockResolvedValueOnce(Response.json(disconnected));
 });
 afterEach(() => {
   act(() => root.unmount());
+  host.remove();
   client.clear();
   vi.unstubAllGlobals();
   vi.resetAllMocks();
   vi.useRealTimers();
 });
 
-it("requests only selected scopes, refreshes the grant and disconnects this agent", async () => {
+it("submits the masked key once, refreshes status and disconnects this bot", async () => {
   api
-    .mockResolvedValueOnce(Response.json({ connected: false }))
-    .mockResolvedValueOnce(Response.json({ connected: true }))
+    .mockResolvedValueOnce(new Response(null, { status: 204 }))
     .mockResolvedValueOnce(
-      Response.json({
-        enabled: true,
-        connected: true,
-        scopes: ["swap:propose"],
-        expiresAt: "2030-01-01T00:00:00Z",
-      }),
+      Response.json({ ...disconnected, connected: true, scopes: ["wallet:read"] }),
     )
-    .mockResolvedValueOnce(Response.json({ proposals: [] }))
-    .mockResolvedValueOnce(Response.json({ connected: false }))
+    .mockResolvedValueOnce(new Response(null, { status: 204 }))
     .mockResolvedValueOnce(Response.json(disconnected));
   await show();
-  expect(host.querySelectorAll("input")).toHaveLength(6);
-  expect(host.querySelectorAll("input")[5]?.checked).toBe(false);
-  await click(0);
-  expect(host.querySelector("button")?.disabled).toBe(true);
-  await click(2);
+  const input = host.querySelector<HTMLInputElement>('input[type="password"]')!;
+  expect(input.autocomplete).toBe("off");
+  input.value = " test-credential ";
   await click();
+  expect(input.value).toBe("");
   expect(api).toHaveBeenCalledWith(
-    "/api/arc/a%3A1/start",
+    "/api/arc/a%3A1/connect",
     expect.objectContaining({
+      body: JSON.stringify({ apiKey: "test-credential" }),
       method: "POST",
-      body: JSON.stringify({ scopes: ["swap:propose"] }),
+      cache: "no-store",
+      redirect: "error",
     }),
   );
-  expect(open).toHaveBeenCalledWith(pair.url, "_blank", "noopener,noreferrer");
-  expect(host.textContent).toContain(pair.id);
-  await advance(4010);
-  expect(api).toHaveBeenCalledWith(
-    "/api/arc/a%3A1/poll",
-    expect.objectContaining({
-      body: '{"id":"ae6edb1c-e525-47e4-a779-e04c8c494c99"}',
-    }),
-  );
-  expect(host.textContent).toContain("Expires");
-  expect(host.querySelector("fieldset")?.disabled).toBe(true);
-  await click();
   await advance(10);
+  expect(host.textContent).toContain("Read wallet");
+  expect(host.querySelector("input")).toBeNull();
+  expect(JSON.stringify(client.getQueriesData({}))).not.toContain("test-credential");
+  expect(client.getMutationCache().getAll()).toHaveLength(0);
+  expect(open).not.toHaveBeenCalled();
+  await click();
   expect(api).toHaveBeenCalledWith(
     "/api/arc/a%3A1/disconnect",
-    expect.objectContaining({ method: "POST", body: "{}" }),
+    expect.objectContaining({ body: "{}" }),
   );
-  expect(host.textContent).toContain("Not connected");
 });
 
-it("never overlaps polls and aborts a stalled request at five minutes", async () => {
+it("does not echo a rejected credential or retain it for retry", async () => {
   api
-    .mockReturnValueOnce(new Promise(() => {}))
+    .mockResolvedValueOnce(new Response("test-credential", { status: 401 }))
     .mockResolvedValueOnce(Response.json(disconnected));
   await show();
+  const input = host.querySelector("input")!;
+  input.value = "test-credential";
   await click();
-  await advance(299999);
-  expect(api).toHaveBeenCalledTimes(3);
-  const signal = api.mock.calls[2]?.[1].signal;
-  expect(signal.aborted).toBe(false);
-  await advance(1);
-  expect(signal.aborted).toBe(true);
-  expect(host.textContent).toContain("timed out");
-});
-it("drops the previous agent's poll and choices on an agent switch", async () => {
-  api
-    .mockReturnValueOnce(new Promise(() => {}))
-    .mockResolvedValueOnce(Response.json(disconnected));
-  await show();
-  await click(4);
-  await click();
-  await advance(2000);
-  await show("other");
-  expect(api.mock.calls[2]?.[1].signal.aborted).toBe(true);
-  expect(api.mock.calls[3]?.[0]).toBe("/api/arc/other");
-  expect(host.querySelectorAll("input")[4]?.checked).toBe(false);
+  expect(host.querySelector('[role="alert"]')?.textContent).toContain("Check your Arc API key");
+  expect(input.value).toBe("");
+  expect(host.textContent).not.toContain("test-credential");
 });
 
 async function openMarket(response: Promise<Response>) {
@@ -200,9 +166,7 @@ it("inspects market candles, retains stale data after poll failure and stops on 
   const details = await openMarket(Promise.resolve(Response.json(market)));
   api.mockRejectedValueOnce(new Error("offline"));
   await advance(10);
-  expect(api.mock.calls[1]?.[0]).toBe(
-    "/api/arc/a%3A1/market?venue=spot&symbol=SOL&interval=1h",
-  );
+  expect(api.mock.calls[1]?.[0]).toBe("/api/arc/a%3A1/market?venue=spot&symbol=SOL&interval=1h");
   expect(details.textContent).toContain("5.00%");
   expect(details.textContent).toContain("42 SOL");
   expect(details.textContent).toContain("Long 2 SOL · Entry $95.00");
@@ -399,9 +363,7 @@ it("surfaces a newly proposed draft in integrations and trusts only API decision
   expect(api).toHaveBeenCalledTimes(5);
   expect(host.textContent).toContain("Rejected in Arc");
   expect(host.querySelector("dialog")).toBeNull();
-  expect(api.mock.calls.every(([, options]) => options.method === "GET")).toBe(
-    true,
-  );
+  expect(api.mock.calls.every(([, options]) => options.method === "GET")).toBe(true);
 });
 
 it("rejects off-origin or mismatched review URLs for both frames and links", async () => {
@@ -423,22 +385,6 @@ it("rejects off-origin or mismatched review URLs for both frames and links", asy
   await advance(15);
   expect(host.textContent).toContain("Arc review unavailable");
   expect(host.querySelector("article a, article button, iframe")).toBeNull();
-});
-
-it.each([
-  pair.url.replace("arc.example", "arc.example.evil"),
-  `${pair.url}&redirect=https://example.org`,
-  pair.url.replace("connect", "review"),
-])("never navigates to an unexpected pairing URL: %s", async (url) => {
-  api
-    .mockReset()
-    .mockResolvedValueOnce(Response.json(disconnected))
-    .mockResolvedValueOnce(Response.json({ ...pair, url }))
-    .mockResolvedValueOnce(Response.json(disconnected));
-  await show();
-  await click();
-  expect(open).not.toHaveBeenCalled();
-  expect(host.querySelector("a")).toBeNull();
 });
 
 it("offers bot creation on a fresh account and requires a choice outside an agent chat", async () => {

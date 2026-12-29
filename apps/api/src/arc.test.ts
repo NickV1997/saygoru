@@ -17,6 +17,7 @@ const actor = {
 const id = randomUUID();
 const scopes = ["wallet:read", "swap:propose"];
 const token = "arc_agent_private";
+const apiKey = `arc_agent_${"x".repeat(43)}`;
 const expiresAt = new Date(Date.now() + 3600000).toISOString();
 const grant = { token, expiresAt, agentId: "a", scopes };
 
@@ -81,7 +82,19 @@ function fixture(env: NodeJS.ProcessEnv = enabled) {
       url: `${env.ARC_ORIGIN}/agent/connect?id=${id}`,
     });
   }
+  async function authorize(source: string, requested = scopes) {
+    if (source === "settings") {
+      remote.mockResolvedValueOnce(Response.json({ agentId: "saygoru", scopes: requested, expiresAt }));
+      expect((await call("/connect", { apiKey })).status).toBe(200);
+      return apiKey;
+    }
+    await start(requested);
+    remote.mockResolvedValueOnce(Response.json({ ...grant, scopes: requested }));
+    expect((await call("/poll", { id })).status).toBe(200);
+    return token;
+  }
   return {
+    authorize,
     app,
     deps: { prisma, secrets },
     call,
@@ -233,12 +246,10 @@ it("requires explicit finance permission, not wallet or draft access", async () 
   await expect(readArcFinance(deps, actor, "a", {}, enabled, remote)).rejects.toThrow("unavailable");
   expect(remote).toHaveBeenCalledTimes(2);
 });
-it("reads only the approved agent, strips extra fields and distinguishes partial and complete valuations", async () => {
-  const { deps, start, remote, call } = fixture();
+it.each(["pair", "settings"])("[%s] reads only the approved agent, strips extra fields and distinguishes partial and complete valuations", async (source) => {
+  const { deps, authorize, remote } = fixture();
   const requested = ["finance:read"];
-  await start(requested);
-  remote.mockResolvedValueOnce(Response.json({ ...grant, scopes: requested }));
-  await call("/poll", { id });
+  const bearer = await authorize(source, requested);
   const read = () => readArcFinance(deps, actor, "a", {}, enabled, remote);
   await expect(readArcFinance(deps, actor, "b", {}, enabled, remote)).rejects.toThrow("unavailable");
   const row = { mint: "1".repeat(32), symbol: "SOL", amount: "0.25", usd: 25 };
@@ -257,7 +268,7 @@ it("reads only the approved agent, strips extra fields and distinguishes partial
     expect.objectContaining({
       method: "GET",
       redirect: "error",
-      headers: { authorization: `Bearer ${token}` },
+      headers: { authorization: `Bearer ${bearer}` },
     }),
   );
   expect(result.spotValueUsd).toBe(100);
@@ -296,15 +307,13 @@ it("reads only the approved agent, strips extra fields and distinguishes partial
   remote.mockResolvedValueOnce(new Response(null, { status: 401 }));
   await expect(read()).rejects.toThrow("unavailable");
 });
-it("gates market refreshes and rejects mismatched markets and revoked sessions", async () => {
-  const { app, remote, start, call } = fixture();
+it.each(["pair", "settings"])("[%s] gates market refreshes and rejects mismatched markets and revoked sessions", async (source) => {
+  const { app, remote, authorize } = fixture();
   const path = "/api/arc/a/market?venue=spot&symbol=SOL&interval=1h";
   expect((await app.request(`${path}&symbol=BTC`)).status).toBe(400);
   expect((await app.request(path)).status).toBe(503);
   const scopes = ["finance:read"];
-  await start(scopes);
-  remote.mockResolvedValueOnce(Response.json({ ...grant, scopes }));
-  await call("/poll", { id });
+  await authorize(source, scopes);
   const data = {
     venue: "spot",
     symbol: "SOL",
@@ -326,11 +335,9 @@ it("gates market refreshes and rejects mismatched markets and revoked sessions",
   expect((await app.request(path)).status).toBe(503);
 });
 
-it("creates scoped drafts, accepts idempotent retries and only links live permitted drafts to configured Arc", async () => {
-  const { app, remote, start, call, deps } = fixture();
-  await start();
-  remote.mockResolvedValueOnce(Response.json(grant));
-  await call("/poll", { id });
+it.each(["pair", "settings"])("[%s] creates scoped drafts, accepts idempotent retries and only links live permitted drafts to configured Arc", async (source) => {
+  const { app, remote, authorize, deps } = fixture();
+  const bearer = await authorize(source);
   remote.mockClear();
   const draft = {
     kind: "swap" as const,
@@ -375,7 +382,7 @@ it("creates scoped drafts, accepts idempotent retries and only links live permit
         method: "POST",
         redirect: "error",
         headers: {
-          authorization: `Bearer ${token}`,
+          authorization: `Bearer ${bearer}`,
           "content-type": "application/json",
         },
         body: JSON.stringify(draft),
@@ -409,7 +416,7 @@ it("creates scoped drafts, accepts idempotent retries and only links live permit
     `${origin}/api/agent/proposals`,
     expect.objectContaining({
       method: "GET",
-      headers: { authorization: `Bearer ${token}` },
+      headers: { authorization: `Bearer ${bearer}` },
     }),
   );
   remote.mockResolvedValueOnce(Response.json({ proposals: [{ ...item, id: "bad&id=evil" }] }));
@@ -432,13 +439,11 @@ it("requires finance:read on the owner's agent for discovery", async () => {
   expect(remote).not.toHaveBeenCalled();
 });
 
-it("reads only bounded, validated discovery data from Arc", async () => {
-  const { app, start, call, remote, sessionActor } = fixture();
+it.each(["pair", "settings"])("[%s] reads only bounded, validated discovery data from Arc", async (source) => {
+  const { app, authorize, remote, sessionActor } = fixture();
   const path = "/api/arc/a/discovery";
   const scopes = ["finance:read"];
-  await start(scopes);
-  remote.mockResolvedValueOnce(Response.json({ ...grant, scopes }));
-  await call("/poll", { id });
+  await authorize(source, scopes);
   remote.mockClear();
   sessionActor.mockResolvedValueOnce({ ...actor, userId: "other" });
   expect((await app.request(path)).status).toBe(503);
@@ -506,4 +511,51 @@ it("offers Arc on a fresh install without making any request before consent", as
   const { call, remote } = fixture({});
   expect(await (await call()).json()).toMatchObject({ enabled: true, connected: false });
   expect(remote).not.toHaveBeenCalled();
+});
+
+
+it("reloads a full Settings grant for only its local bot and unlinks it locally", async () => {
+  const { call, deps, stored, remote } = fixture();
+  const scopes = ["wallet:read", "finance:read", "transfer:propose", "swap:propose", "perp:propose", "prediction:propose"];
+  const info = { agentId: "saygoru", scopes, expiresAt };
+  remote.mockResolvedValueOnce(Response.json(info));
+  expect(await (await call("/connect", { apiKey })).json()).toEqual({ connected: true });
+  expect(stored()?.ciphertext).toMatch(/^v2:/);
+  expect(JSON.stringify(stored())).not.toContain(apiKey);
+  expect(remote).toHaveBeenCalledWith(`${origin}/api/agent/session`, expect.objectContaining({
+    method: "POST", redirect: "error", body: JSON.stringify({ action: "status" }),
+    headers: expect.objectContaining({ authorization: `Bearer ${apiKey}` }),
+  }));
+  const fresh = new Hono();
+  mountArcRoutes(fresh, { ...deps, secrets: new EncryptedSecretStore("test-only"),
+    sessionActor: async () => actor, trustedOrigin: () => false }, enabled, remote);
+  expect(await (await fresh.request("/api/arc/b")).json()).toMatchObject({ connected: false });
+  remote.mockResolvedValueOnce(Response.json(info));
+  expect(await (await fresh.request("/api/arc/a")).json()).toEqual({ enabled: true, connected: true, scopes, reviewOrigin: origin, expiresAt });
+  expect((await call("/disconnect")).status).toBe(200);
+  expect(stored()).toBeUndefined();
+  expect(remote).toHaveBeenCalledTimes(2);
+});
+
+it("rejects unauthorized requests, invalid keys and unusable Settings grants without saving or echoing the key", async () => {
+  const { call, stored, sessionActor, remote } = fixture();
+  sessionActor.mockResolvedValueOnce(null).mockResolvedValueOnce({ ...actor, spaceId: "other" });
+  expect((await call("/connect", { apiKey })).status).toBe(401);
+  expect((await call("/connect", { apiKey })).status).toBe(404);
+  expect((await call("/connect", { apiKey, scopes })).status).toBe(400);
+  expect((await call("/connect", { apiKey: "bad" })).status).toBe(400);
+  expect(remote).not.toHaveBeenCalled();
+  for (const [status, upstream] of [
+    [401, new Response(apiKey, { status: 401 })], [403, new Response(null, { status: 403 })],
+    [429, new Response(null, { status: 429 })], [502, new Response(apiKey)],
+    [422, Response.json({ agentId: "a", scopes, expiresAt })],
+    [422, Response.json({ agentId: "saygoru", scopes, expiresAt: new Date(0).toISOString() })],
+    [502, Response.json({ agentId: "saygoru", expiresAt, scopes: ["wallet:write"] })],
+  ] as const) {
+    remote.mockResolvedValueOnce(upstream);
+    const res = await call("/connect", { apiKey });
+    expect(res.status).toBe(status);
+    expect(await res.text()).not.toContain(apiKey);
+    expect(stored()).toBeUndefined();
+  }
 });

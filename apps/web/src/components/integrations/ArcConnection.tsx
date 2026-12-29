@@ -3,7 +3,6 @@ import {
   type ArcPendingProposal,
   type ArcReviewedProposal,
   arcDiscovery,
-  arcSchemas,
 } from "@saygoru/contracts";
 import { parseArcOrigin } from "@saygoru/contracts/content-security-policy";
 import { Button } from "@saygoru/ui-web";
@@ -20,26 +19,29 @@ type Status = {
   reviewOrigin?: string;
 };
 
+class ArcRequestError extends Error {
+  constructor(readonly status: number) {
+    super("Arc request failed");
+  }
+}
+
 async function request<T>(
   agentId: string,
   signal: AbortSignal,
   action = "",
   body?: object,
 ): Promise<T> {
-  const response = await fetch(
-    `/api/arc/${encodeURIComponent(agentId)}${action}`,
-    {
-      method: body ? "POST" : "GET",
-      headers: withSpaceHeaders(
-        body ? { "Content-Type": "application/json" } : undefined,
-      ),
-      body: JSON.stringify(body),
-      signal,
-      cache: "no-store",
-      redirect: "error",
-    },
-  );
-  if (!response.ok) throw new Error("Arc request failed");
+  const response = await fetch(`/api/arc/${encodeURIComponent(agentId)}${action}`, {
+    method: body ? "POST" : "GET",
+    headers: withSpaceHeaders(body ? { "Content-Type": "application/json" } : undefined),
+    body: JSON.stringify(body),
+    signal,
+    cache: "no-store",
+    redirect: "error",
+  });
+  if (!response.ok) throw new ArcRequestError(response.status);
+  // Mutation responses are not needed; only read fresh status into the query cache.
+  if (body) return undefined as T;
   return response.json();
 }
 
@@ -108,10 +110,9 @@ export function ArcConnection({
       t`Read balances, USD values, transaction history, positions and unrealized P/L`,
     ],
   ] as const;
-  const [scopes, setScopes] = useState<string[]>(["wallet:read"]);
+  const keyInput = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [pair, setPair] = useState<{ id: string; url: string } | null>(null);
   const action = useRef<AbortController | null>(null);
   useEffect(() => () => action.current?.abort(), []);
   const { data, refetch } = status;
@@ -120,82 +121,40 @@ export function ArcConnection({
   );
   const list = useArcProposals(agentId, review);
 
-  useEffect(() => {
-    if (!pair) return;
-    const controller = new AbortController();
-    const { signal } = controller;
-    let next: ReturnType<typeof setTimeout>;
-    function stop(message: string) {
-      controller.abort();
-      clearTimeout(next);
-      setPair(null);
-      setError(message);
-      void refetch();
-    }
-    const deadline = setTimeout(
-      () => stop(t`Arc approval timed out. Try again.`),
-      300_000,
-    );
-    async function poll() {
-      try {
-        const result = await request<{ connected: boolean }>(
-          agentId,
-          signal,
-          "/poll",
-          {
-            id: pair?.id,
-          },
-        );
-        if (signal.aborted) return;
-        if (result.connected) stop("");
-        else next = setTimeout(poll, 2000);
-      } catch {
-        if (!signal.aborted)
-          stop(t`Arc approval failed or expired. Try again.`);
-      }
-    }
-    next = setTimeout(poll, 2000);
-    return () => {
-      controller.abort();
-      clearTimeout(next);
-      clearTimeout(deadline);
-    };
-  }, [agentId, pair, refetch, t]);
-
   async function change(disconnect: boolean) {
     if (action.current) return;
+    const apiKey = keyInput.current?.value.trim();
+    if (!disconnect && !apiKey) {
+      setError(t`Enter your Arc API key.`);
+      keyInput.current?.focus();
+      return;
+    }
+    if (keyInput.current) keyInput.current.value = "";
     const controller = new AbortController();
     action.current = controller;
     const { signal } = controller;
     setBusy(true);
     setError("");
     try {
-      if (disconnect) {
-        await request(agentId, signal, "/disconnect", {});
-        if (!signal.aborted) await refetch();
-      } else {
-        const result = await request<{ id: string; url: string }>(
-          agentId,
-          signal,
-          "/start",
-          {
-            scopes,
-          },
-        );
-        if (signal.aborted) return;
-        const trusted = parseArcOrigin(data?.reviewOrigin);
-        if (
-          !trusted ||
-          !arcSchemas.pair.safeParse(result).success ||
-          result.url !== `${trusted}/agent/connect?id=${result.id}`
-        )
-          throw new Error("Invalid Arc URL");
-        setPair(result);
-        window.open(result.url, "_blank", "noopener,noreferrer");
-      }
-    } catch {
+      await request(
+        agentId,
+        signal,
+        disconnect ? "/disconnect" : "/connect",
+        disconnect ? {} : { apiKey },
+      );
+      if (!signal.aborted) await refetch();
+    } catch (cause) {
       if (!signal.aborted) {
-        setError(t`Could not update the Arc connection. Try again.`);
+        const code = cause instanceof ArcRequestError ? cause.status : 0;
+        setError(
+          !disconnect && [400, 401, 422].includes(code)
+            ? t`Check your Arc API key and make sure you are signed in, then try again.`
+            : code === 403
+              ? t`Access denied. Check your permissions for this bot and Arc key.`
+              : code === 429
+                ? t`Too many requests. Wait a moment before trying again.`
+                : t`Could not reach the Arc connection service. Try again.`,
+        );
         void refetch();
       }
     } finally {
@@ -203,7 +162,7 @@ export function ArcConnection({
       setBusy(false);
     }
   }
-  const locked = busy || Boolean(pair) || status.isFetching;
+  const locked = busy || status.isFetching;
   if (status.isError || !data)
     return (
       <div role="alert">
@@ -219,39 +178,25 @@ export function ArcConnection({
       data-testid="arc-connection"
     >
       <p role="status">
-        {data.connected ? (
-          <Trans>Connected to Arc</Trans>
-        ) : (
-          <Trans>Not connected to Arc</Trans>
-        )}
+        {data.connected ? <Trans>Connected to Arc</Trans> : <Trans>Not connected to Arc</Trans>}
       </p>
       <p className="text-muted-foreground">
-        <Trans>
-          Permissions apply only to this agent. It cannot sign or execute
-          transactions.
-        </Trans>
+        <Trans>Permissions apply only to this agent. It cannot sign or execute transactions.</Trans>
       </p>
-      <fieldset disabled={locked || data.connected} className="space-y-2">
-        <legend className="mb-2 font-medium">
-          <Trans>Permissions</Trans>
-        </legend>
-        {permissions.map(([scope, label]) => (
-          <label key={scope} className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              checked={(data.connected ? data.scopes : scopes).includes(scope)}
-              onChange={(event) =>
-                setScopes(
-                  event.target.checked
-                    ? [...scopes, scope]
-                    : scopes.filter((value) => value !== scope),
-                )
-              }
-            />
-            {label}
-          </label>
-        ))}
-      </fieldset>
+      {data.connected ? (
+        <div>
+          <p className="font-medium">
+            <Trans>Permissions</Trans>
+          </p>
+          <ul>
+            {permissions
+              .filter(([scope]) => data.scopes.includes(scope))
+              .map(([scope, label]) => (
+                <li key={scope}>{label}</li>
+              ))}
+          </ul>
+        </div>
+      ) : null}
       {review ? <ArcProposals list={list} origin={data.reviewOrigin} /> : null}
       {data.connected && data.scopes.includes("finance:read") ? (
         <>
@@ -264,32 +209,33 @@ export function ArcConnection({
           <Trans>Expires {new Date(data.expiresAt).toLocaleString()}</Trans>
         </p>
       ) : null}
-      {pair ? (
-        <p role="status">
-          <Trans>Waiting for approval.</Trans>{" "}
-          <Trans>Match this request ID in Arc:</Trans>{" "}
-          <code className="break-all">{pair.id}</code>{" "}
-          <a
-            className="underline"
-            href={pair.url}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Trans>Open Arc</Trans>
-          </a>
-        </p>
-      ) : (
-        <Button
-          disabled={locked || (!data.connected && !scopes.length)}
-          onClick={() => void change(data.connected)}
-        >
-          {data.connected ? (
-            <Trans>Disconnect</Trans>
-          ) : (
-            <Trans>Connect Arc</Trans>
-          )}
+      <form
+        autoComplete="off"
+        className="space-y-3"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (!locked) void change(data.connected);
+        }}
+      >
+        {!data.connected && (
+          <label className="block">
+            <Trans>Arc API key</Trans>
+            <input
+              ref={keyInput}
+              type="password"
+              autoComplete="off"
+              spellCheck={false}
+              autoCapitalize="none"
+              disabled={locked}
+              required
+              className="block w-full rounded-lg border bg-background p-2"
+            />
+          </label>
+        )}
+        <Button type="submit" disabled={locked}>
+          {data.connected ? <Trans>Disconnect</Trans> : <Trans>Connect Arc</Trans>}
         </Button>
-      )}
+      </form>
       {error ? (
         <p role="alert" className="text-destructive">
           {error}
@@ -340,21 +286,11 @@ function ArcProposals({
         </p>
       ) : null}
       {list.data?.proposals.map((item) => (
-        <ProposalCard
-          key={item.id}
-          item={item}
-          origin={origin}
-          refresh={list.refetch}
-        />
+        <ProposalCard key={item.id} item={item} origin={origin} refresh={list.refetch} />
       ))}
       <div aria-live="polite" className="space-y-2">
         {list.data?.reviewed?.map((item) => (
-          <ProposalCard
-            key={item.id}
-            item={item}
-            origin={origin}
-            refresh={list.refetch}
-          />
+          <ProposalCard key={item.id} item={item} origin={origin} refresh={list.refetch} />
         ))}
       </div>
     </section>
@@ -380,11 +316,7 @@ function ProposalCard({
     );
     return () => clearTimeout(timer);
   }, [expiresAt]);
-  if (
-    !("txSignature" in item) &&
-    (expired || Date.parse(expiresAt) <= Date.now())
-  )
-    return null;
+  if (!("txSignature" in item) && (expired || Date.parse(expiresAt) <= Date.now())) return null;
   const fields: [string, string][] = [];
   switch (draft.kind) {
     case "transfer":
@@ -400,8 +332,7 @@ function ProposalCard({
         [t`From mint`, draft.inputMint],
         [t`To mint`, draft.outputMint],
       );
-      if (draft.slippageBps)
-        fields.push([t`Slippage`, `${draft.slippageBps / 100}%`]);
+      if (draft.slippageBps) fields.push([t`Slippage`, `${draft.slippageBps / 100}%`]);
       break;
     case "perp":
       fields.push(
@@ -495,12 +426,7 @@ function ArcReview({
     );
   }
   return (
-    <a
-      className="underline"
-      href={item.reviewUrl}
-      target="_blank"
-      rel="noopener noreferrer"
-    >
+    <a className="underline" href={item.reviewUrl} target="_blank" rel="noopener noreferrer">
       <Trans>Open Arc in a new tab</Trans>
     </a>
   );
@@ -523,8 +449,7 @@ function ArcDiscovery({ agentId }: { agentId: string }) {
     queryKey: ["arc", agentId, "discovery"],
     gcTime: 0,
     retry: false,
-    queryFn: async ({ signal }) =>
-      arcDiscovery.parse(await request(agentId, signal, "/discovery")),
+    queryFn: async ({ signal }) => arcDiscovery.parse(await request(agentId, signal, "/discovery")),
   });
   if (query.isError)
     return (
@@ -555,9 +480,7 @@ function ArcDiscovery({ agentId }: { agentId: string }) {
                 <bdi>{token.symbol}</bdi>
                 {token.priceUsd === null ? "—" : usd.format(token.priceUsd)}
               </div>
-              <code className="break-all text-xs text-muted-foreground">
-                {token.mint}
-              </code>
+              <code className="break-all text-xs text-muted-foreground">{token.mint}</code>
             </li>
           )),
         },
@@ -566,9 +489,7 @@ function ArcDiscovery({ agentId }: { agentId: string }) {
           rows: predictions?.map((m) => (
             <li className="flex justify-between gap-3 py-2" key={m.title}>
               <bdi>{m.title}</bdi>
-              <span className="shrink-0">
-                {m.yesPrice === null ? "—" : usd.format(m.yesPrice)}
-              </span>
+              <span className="shrink-0">{m.yesPrice === null ? "—" : usd.format(m.yesPrice)}</span>
             </li>
           )),
         },
