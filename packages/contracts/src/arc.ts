@@ -76,16 +76,43 @@ const label = z.string().regex(/^[a-zA-Z0-9._:$-]{1,64}$/);
 const financeSection = z.enum(["holdings", "transactions", "positions"]);
 const signature = z.string().regex(/^[1-9A-HJ-NP-Za-km-z]{64,88}$/);
 export const ArcFinanceInput = z.strictObject({
-  section: financeSection.optional(),
+  section: financeSection.or(z.literal("performance")).optional(),
   limit: z.number().int().min(1).max(50).optional(),
   offset: z.number().int().min(0).max(999999).optional(),
   before: signature.optional(),
 }).refine(({ section, limit, offset, before }) =>
-  !section ? limit === undefined && offset === undefined && before === undefined
+  !section || section === "performance" ? limit === undefined && offset === undefined && before === undefined
     : section === "transactions" ? offset === undefined : before === undefined,
 );
 export type ArcFinanceInput = z.infer<typeof ArcFinanceInput>;
 
+const optionalMetric = z.number().nullish();
+const phoenixMetrics = {
+  entryPriceUsd: optionalMetric, markPriceUsd: optionalMetric, markUpdatedAt: optionalMetric,
+  notionalUsd: optionalMetric, unrealizedPnlUsd: optionalMetric, pnlPercent: optionalMetric,
+  grossPnlUsd: optionalMetric, openingFeeUsd: optionalMetric, closingFeeUsd: optionalMetric,
+  totalFeesUsd: optionalMetric, unsettledFundingUsd: optionalMetric,
+  subaccountIndex: z.number().int().nonnegative().optional(), marginType: z.enum(["cross", "isolated"]).optional(),
+  isolatedMarginUsd: optionalMetric, leverage: optionalMetric, liquidationPriceUsd: optionalMetric,
+  takeProfitPriceUsd: optionalMetric, stopLossPriceUsd: optionalMetric,
+};
+const phoenixOrders = {
+  openOrders: z.array(z.object({
+    symbol: label, subaccountIndex: z.number().int().nonnegative(), side: z.enum(["bid", "ask"]),
+    priceUsd: z.number().positive(), sizeRemaining: z.number().positive(), initialSize: z.number().nonnegative(),
+    reduceOnly: z.boolean(), isTrigger: z.boolean(),
+  })).max(100).nullish(),
+  openOrdersTruncated: z.boolean().optional(),
+};
+const optionalQuote = z.number().min(0).max(1).nullish();
+const earnRates = {
+  underlyingPerShare: optionalMetric, sharePriceUsd: optionalMetric,
+  baseApyBps: optionalMetric, rewardsApyBps: optionalMetric, totalApyBps: optionalMetric,
+};
+const borrowRates = {
+  borrowRateBps: optionalMetric, borrowFeeBps: optionalMetric,
+  collateralFactorBps: optionalMetric, liquidationThresholdBps: optionalMetric,
+};
 const lendAsset = z.object({
   mint: z.string().regex(/^[1-9A-HJ-NP-Za-km-z]{32,44}$/),
   symbol: label.catch("UNKNOWN"),
@@ -93,7 +120,32 @@ const lendAsset = z.object({
   usd: z.number().nonnegative().nullable(),
 });
 
+const epochMs = z.number().int().nonnegative();
+const contribution = z.object({ pnlUsd: z.number().nullable(), updatedAt: epochMs });
+const accountComponent = z.enum(["wallet", "earn", "perps", "predictions", "limit-orders", "borrow"]);
+const arcPerformance = z.object({
+  account: z.object({
+    status: z.enum(["ready", "warming", "unavailable"]),
+    pnlUsd: z.number().nullable(), percent: z.number().nullable(),
+    startAt: epochMs.nullable(), endAt: epochMs.nullable(), estimated: z.boolean(),
+    missing: z.array(label).max(16),
+  }).refine(a => a.status === "ready"
+    ? a.pnlUsd !== null && a.startAt !== null && a.endAt !== null && a.startAt < a.endAt && !a.missing.length
+    : a.pnlUsd === null && a.percent === null).nullable(),
+  valuation: z.object({
+    asOf: epochMs, netUsd: z.number(),
+    components: z.array(z.object({ id: accountComponent, netUsd: z.number(), asOf: epochMs })).length(accountComponent.options.length),
+  }).refine(v => new Set(v.components.map(c => c.id)).size === v.components.length &&
+    v.components.reduce((sum, c) => sum + c.netUsd, 0) === v.netUsd).nullable(),
+  trading: z.object({
+    perps: contribution, predictions: contribution, updatedAt: epochMs,
+    quality: z.enum(["fresh", "partial", "stale"]),
+  }).nullable(),
+}).refine(p => !p.valuation || p.valuation.asOf === p.account?.endAt);
+
 export const arcSnapshot = z.object({
+  ...phoenixOrders,
+  performance: arcPerformance.optional(),
   next: z.partialRecord(financeSection, ArcFinanceInput).optional(),
   asOf: z.string().datetime(),
   truncated: z.array(financeSection).max(3),
@@ -102,6 +154,13 @@ export const arcSnapshot = z.object({
       z.object({
         mint: z.string().regex(/^[1-9A-HJ-NP-Za-km-z]{32,44}$/),
         isNative: z.boolean().optional(),
+        name: z.string().max(80).regex(/^[\p{L}\p{N} ._:$()%-]+$/u).nullable().catch(null).optional(),
+        decimals: z.number().int().min(0).max(255).optional(),
+        priceUsd: z.number().positive().nullable().optional(),
+        priceAsOf: epochMs.nullable().optional(),
+        marketChange24h: z.object({ price: z.number().positive(), percent: z.number().gt(-100), updatedAt: epochMs }).nullable().optional(),
+        verified: z.boolean().nullable().optional(),
+        visible: z.boolean().optional(),
         symbol: label.catch("UNKNOWN"),
         amount: decimal,
         usd: z.number().nonnegative().nullable(),
@@ -115,6 +174,18 @@ export const arcSnapshot = z.object({
         signature,
         timestamp: z.number().nullable(),
         kind: label.catch("UNKNOWN"),
+        status: z.enum(["confirmed", "failed"]).optional(),
+        activity: z.enum(["swap", "send", "receive", "app", "failed"]).optional(),
+        slot: z.number().int().nonnegative().nullable().optional(),
+        source: label.nullable().catch(null).optional(),
+        feeSol: z.number().nonnegative().nullable().optional(),
+        counterparty: lendAsset.shape.mint.nullable().optional(),
+        phoenixInternal: z.boolean().optional(),
+        transfersIncomplete: z.boolean().optional(),
+        transfers: z.array(z.object({
+          mint: lendAsset.shape.mint, symbol: label.catch("UNKNOWN"), direction: z.enum(["in", "out"]),
+          amount: z.number().positive(), usdValue: z.number().nonnegative().nullable(),
+        })).max(16).optional(),
       }),
     )
     .max(50)
@@ -123,6 +194,7 @@ export const arcSnapshot = z.object({
   positions: z
     .array(z.union([
       z.object({
+        ...phoenixMetrics,
         kind: z.literal("phoenix").optional(),
         market: label,
         side: z.enum(["long", "short"]),
@@ -135,6 +207,12 @@ export const arcSnapshot = z.object({
         side: z.enum(["yes", "no"]),
         size: decimal,
         claimable: z.boolean(),
+        title: z.string().max(512).nullish(), eventTitle: z.string().max(512).nullish(),
+        marketResult: z.enum(["yes", "no", "cancelled", "canceled"]).nullish(),
+        avgPriceUsd: optionalMetric, markPriceUsd: optionalMetric, sellPriceUsd: optionalMetric,
+        costUsd: optionalMetric, payoutUsd: optionalMetric, feesPaidUsd: optionalMetric,
+        pnlAfterFeesUsd: optionalMetric, pnlAfterFeesPercent: optionalMetric,
+        realizedPnlUsd: optionalMetric, profitIfCorrectUsd: optionalMetric,
         valueUsd: z.number().nonnegative().nullable(),
       }),
       z.object({
@@ -142,6 +220,7 @@ export const arcSnapshot = z.object({
         receiptMint: lendAsset.shape.mint,
         shares: decimal,
         underlying: lendAsset,
+        ...earnRates, earningsUnderlying: optionalMetric, earningsUsd: optionalMetric,
       }),
       z.object({
         kind: z.literal("borrow"),
@@ -149,6 +228,9 @@ export const arcSnapshot = z.object({
         liquidated: z.boolean(),
         collateral: lendAsset,
         debt: lendAsset,
+        ...borrowRates, netUsd: optionalMetric, ltvBps: optionalMetric,
+        liquidationPriceUsd: optionalMetric, healthFactor: optionalMetric,
+        health: z.enum(["Excellent", "Good", "Poor", "Bad"]).nullish(),
       }),
     ]))
     .max(100)
@@ -156,6 +238,13 @@ export const arcSnapshot = z.object({
 });
 
 export const arcDiscovery = z.object({
+  earn: z.array(z.object({
+    receiptMint: lendAsset.shape.mint, mint: lendAsset.shape.mint, symbol: lendAsset.shape.symbol, ...earnRates,
+  })).max(30).nullish(),
+  borrow: z.array(z.object({
+    vaultId: z.number().int().nonnegative(), collateralMint: lendAsset.shape.mint,
+    collateralSymbol: lendAsset.shape.symbol, debtMint: lendAsset.shape.mint, ...borrowRates,
+  })).max(30).nullish(),
   tokens: z
     .array(
       z.object({
@@ -170,7 +259,11 @@ export const arcDiscovery = z.object({
     .array(
       z.object({
         title: z.string(),
+        marketId: z.string().regex(/^[a-zA-Z0-9._:$-]{1,128}$/).optional(),
         yesPrice: z.number().min(0).max(1).nullable(),
+        noPrice: optionalQuote, yesBid: optionalQuote, noBid: optionalQuote, spread: optionalQuote,
+        volume24hUsd: optionalMetric, totalVolumeUsd: optionalMetric, endsAt: z.string().nullish(),
+        signalScore: z.number().int().min(0).max(100).nullish(),
       }),
     )
     .max(30)
@@ -186,6 +279,7 @@ export type ArcMarketInput = z.infer<typeof ArcMarketInput>;
 const price = z.number().positive();
 export const arcMarket = z.object({
   ...ArcMarketInput.shape,
+  ...phoenixOrders,
   candles: z
     .array(
       z
@@ -210,11 +304,18 @@ export const arcMarket = z.object({
       z.object({
         side: z.enum(["long", "short"]),
         size: decimal,
+        ...phoenixMetrics,
         entry: price,
       }),
     )
-    .max(100),
-});
+    .max(100)
+    .nullable(),
+}).refine(({ venue, positions, candles, openOrders, openOrdersTruncated, symbol }) =>
+  (venue === "phoenix" ? !openOrders?.some(o => o.symbol !== symbol) :
+    positions?.length === 0 && openOrders === undefined && openOrdersTruncated === undefined) &&
+  candles.every((c, i) => !i || c.time > candles[i - 1]!.time) &&
+  (candles.at(-1)?.time ?? Infinity) <= Date.now() / 1000 + 30,
+);
 
 const requestId = z.uuid().toLowerCase();
 const address = z

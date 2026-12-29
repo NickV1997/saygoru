@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="466.7" height="151.9" viewBox="34.1 44.1 466.7 151.9" fill="none">
+  <defs>
+    <linearGradient id="comet" x1="9" y1="27" x2="27" y2="9" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f6f5f2" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#eadfbd"/>
+    </linearGradient>
+    <filter id="glow" x="-120%" y="-120%" width="340%" height="340%">
+      <feGaussianBlur stdDeviation="1.8"/>
+    </filter>
+  </defs>
+  <g transform="translate(34 44) scale(4.75)">
+    <path d="M10.37 19.25A6.5 6.5 0 0 1 13.78 9.89" stroke="#f6f5f2" stroke-opacity=".32" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M20.44 25.52A10.5 10.5 0 1 1 25.52 11.56" stroke="url(#comet)" stroke-width="3.2" stroke-linecap="round"/>
+    <circle cx="25.52" cy="11.56" r="4.4" fill="#eadfbd" opacity="0.26" filter="url(#glow)"/>
+    <circle cx="25.52" cy="11.56" r="2.15" fill="#eadfbd"/>
+  </g>
+  <text x="196" y="158" font-family="'Instrument Sans', Helvetica, Arial, sans-serif" font-size="112" font-weight="600" letter-spacing="24" fill="#f6f5f2">ARC</text>
+</svg>

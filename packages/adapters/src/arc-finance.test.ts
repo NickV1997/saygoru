@@ -96,6 +96,7 @@ it("lists Arc and Plaid independently and only offers Arc in private owner turns
       inputSchema: {
         additionalProperties: false,
         required: ["venue", "symbol", "interval"],
+        properties: { chart: { type: "boolean" } },
       },
     },
     {
@@ -327,4 +328,73 @@ it("passes exact SPL drafts without accepting supplied token-program or account 
     "bot",
     draft,
   );
+});
+
+it("publishes only public candles inline when requested without changing the Arc query", async () => {
+  const { market, readArcMarket } = fixture();
+  const messages = await import("./run-messages.js");
+  const publish = vi.spyOn(messages, "publishMessage").mockResolvedValue({} as never);
+  try {
+    const data = {
+      ...query,
+      positions: [{ side: "long", size: "654.321", entry: 105 }],
+      candles: [3600, 7200].map(time => ({ time, open: 100, close: 101, high: 102, low: 99, volume: 3 })),
+    };
+    readArcMarket.mockResolvedValue(data);
+    await market(query);
+    expect(publish).not.toHaveBeenCalled();
+    const fullWindow = Array.from({ length: 100 }, (_, i) => ({
+      time: 1700000000 + i * 300,
+      open: 123.45678901,
+      close: 124.45678901,
+      high: 125.45678901,
+      low: 122.45678901,
+      volume: 987654321.123456,
+    }));
+    readArcMarket.mockResolvedValueOnce({ ...data, candles: fullWindow });
+    const { toAgentTools } = await import("./pi-runtime-tools.js");
+    const { validateToolArguments } = await import("@earendil-works/pi-ai");
+    const offered = selectBuiltinToolsForRun({
+      graphicalToolsAllowed: false,
+      semanticMemoryEnabled: false,
+      trigger: "user",
+      groupId: null,
+      messagingChannelRun: false,
+      arcAccess: true,
+      plaidAccess: false,
+    });
+    const tool = toAgentTools(offered, {
+      signal: new AbortController().signal,
+      queue: { push: vi.fn() },
+      toolCallBudget: { count: 0, exceeded: false, limit: 0, inFlight: 0 },
+      request: {
+        executeTool(name: string, args: Record<string, unknown>) {
+          expect(name).toBe("arc_market");
+          return market(args);
+        },
+      },
+    } as unknown as Parameters<typeof toAgentTools>[1]).find((t) => t.name === "arc_market")!;
+    const args = validateToolArguments(tool, {
+      type: "toolCall",
+      id: "chart-test",
+      name: tool.name,
+      arguments: { ...query, chart: true },
+    });
+    const receipt = await tool.execute("chart-test", args);
+    expect(receipt.details).toMatchObject({ chartAttached: true });
+    expect(receipt.content[0]).toMatchObject({ text: expect.stringContaining('"chartAttached":true') });
+    expect(publish).toHaveBeenCalledTimes(1);
+    expect(readArcMarket.mock.calls.at(-1)?.[3]).toEqual(query);
+    const { MessageBlock } = await import("@saygoru/contracts");
+    const block = MessageBlock.parse(JSON.parse(JSON.stringify(publish.mock.calls[0]![3][0])));
+    if (block.kind !== "chart") throw new Error("Expected a chart");
+    expect(JSON.stringify(block)).not.toContain("654.321");
+    const { buildPlotParts } = await import("./plot-tool.js");
+    const { JSDOM } = await import("jsdom");
+    const plot = buildPlotParts(block.spec as never, block.data, new JSDOM("").window.document);
+    expect(plot.svg.outerHTML).not.toContain("NaN");
+    expect(plot.svg.querySelectorAll('g[aria-label="rule"] line').length).toBe(200);
+  } finally {
+    publish.mockRestore();
+  }
 });

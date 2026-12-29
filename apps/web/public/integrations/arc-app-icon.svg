@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <defs>
+    <radialGradient id="arc-bg" cx="0" cy="0" r="1" gradientTransform="translate(23 8) rotate(132) scale(29)">
+      <stop stop-color="#2b2924"/>
+      <stop offset=".55" stop-color="#191918"/>
+      <stop offset="1" stop-color="#101010"/>
+    </radialGradient>
+    <linearGradient id="arc-comet" x1="9" y1="27" x2="27" y2="9" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f7f3e9" stop-opacity=".52"/>
+      <stop offset="1" stop-color="#eadfbd"/>
+    </linearGradient>
+    <filter id="arc-glow" x="-120%" y="-120%" width="340%" height="340%">
+      <feGaussianBlur stdDeviation="1.8"/>
+    </filter>
+  </defs>
+  <rect width="32" height="32" fill="url(#arc-bg)"/>
+  <circle cx="16" cy="16" r="13.9" stroke="#f7f3e9" stroke-opacity=".055" stroke-width=".35"/>
+  <path d="M10.37 19.25A6.5 6.5 0 0 1 13.78 9.89" stroke="#f7f3e9" stroke-opacity=".36" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M20.44 25.52A10.5 10.5 0 1 1 25.52 11.56" stroke="url(#arc-comet)" stroke-width="3.2" stroke-linecap="round"/>
+  <circle cx="25.52" cy="11.56" r="4.2" fill="#eadfbd" opacity=".19" filter="url(#arc-glow)"/>
+  <circle cx="25.52" cy="11.56" r="2.15" fill="#eadfbd"/>
+</svg>

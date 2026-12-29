@@ -74,6 +74,15 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+it("shows paired access without a calendar expiry", async () => {
+  api.mockReset().mockResolvedValueOnce(Response.json({
+    ...disconnected, connected: true, scopes: ["wallet:read"], expiresAt: null,
+  }));
+  await show();
+  expect(host.textContent).toContain("until revoked");
+  expect(host.textContent).not.toContain("Expires");
+});
+
 it("submits the masked key once, refreshes status and disconnects this bot", async () => {
   api
     .mockResolvedValueOnce(new Response(null, { status: 204 }))
@@ -161,14 +170,27 @@ it("inspects market candles, retains stale data after poll failure and stops on 
       },
       { time: now, open: 97, high: 110, low: 96, close: 105, volume: 42 },
     ],
-    positions: [{ side: "long", size: "2", entry: 95 }],
+    positions: [],
   };
   const details = await openMarket(Promise.resolve(Response.json(market)));
-  api.mockRejectedValueOnce(new Error("offline"));
   await advance(10);
   expect(api.mock.calls[1]?.[0]).toBe("/api/arc/a%3A1/market?venue=spot&symbol=SOL&interval=1h");
   expect(details.textContent).toContain("5.00%");
   expect(details.textContent).toContain("42 SOL");
+  expect(details.textContent).not.toContain("Long");
+  api.mockResolvedValueOnce(Response.json({
+    ...market,
+    venue: "phoenix",
+    positions: [{ side: "long", size: "2", entry: 95 }],
+  }));
+  const venue = details.querySelector("select")!;
+  await act(async () => {
+    venue.value = "phoenix";
+    venue.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  await advance(10);
+  expect(api.mock.calls[2]?.[0]).toBe("/api/arc/a%3A1/market?venue=phoenix&symbol=SOL&interval=1h");
+  api.mockRejectedValueOnce(new Error("offline"));
   expect(details.textContent).toContain("Long 2 SOL · Entry $95.00");
   expect(details.querySelectorAll("svg rect")).toHaveLength(3);
   const slider = details.querySelector("input")!;
@@ -185,8 +207,9 @@ it("inspects market candles, retains stale data after poll failure and stops on 
     details.open = false;
     details.dispatchEvent(new Event("toggle"));
   });
+  expect(api).toHaveBeenCalledTimes(4);
   await advance(30000);
-  expect(api).toHaveBeenCalledTimes(3);
+  expect(api).toHaveBeenCalledTimes(4);
 });
 
 it("cancels pending market requests and rejects data for another venue", async () => {
@@ -196,7 +219,7 @@ it("cancels pending market requests and rejects data for another venue", async (
       venue: "spot",
       symbol: "SOL",
       interval: "1h",
-      candles: [],
+      candles: [{ time: 3600, open: 97, high: 110, low: 96, close: 105, volume: 42 }],
       positions: [],
     }),
   );

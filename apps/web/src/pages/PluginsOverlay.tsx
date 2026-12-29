@@ -241,7 +241,7 @@ export function PluginsOverlay({
       connectorId: "arc",
       slug: "arc",
       name: "Arc",
-      logo: null,
+      logo: "/integrations/arc-app-icon.svg",
       noAuth: false,
       connected: arc.data?.connected ?? false,
     };
@@ -1780,8 +1780,22 @@ export function PluginsOverlay({
             />
           ) : detailItem ? (
             detailItem.connectorId === "arc" ? (
-              <div className="space-y-5">
-                {renderViewTitle("Arc", closeDetail)}
+              <div className="arc-panel space-y-4 rounded-2xl border border-border p-3 sm:p-5">
+                {renderViewTitle(
+                  <>
+                    <img
+                      className="h-8 dark:hidden"
+                      src="/integrations/arc-lockup-light.svg"
+                      alt="Arc"
+                    />
+                    <img
+                      className="hidden h-8 dark:block"
+                      src="/integrations/arc-lockup-dark.svg"
+                      alt="Arc"
+                    />
+                  </>,
+                  closeDetail,
+                )}
                 <ArcAgentPicker
                   agents={arcAgents}
                   agentId={arcAgentId}

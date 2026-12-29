@@ -1,6 +1,7 @@
 import { ArcFinanceInput, ArcProposalToolInput } from "@saygoru/contracts";
 import { runAsTenant } from "@saygoru/db";
-import { ArcMarketInput } from "./arc-market-input.js";
+import { publishMessage } from "./run-messages.js";
+import { ArcMarketToolInput, marketChart } from "./arc-market-input.js";
 import type { ExecutorDeps } from "./executor-deps.js";
 import type { RunContext, RunSource } from "./run-context.js";
 import type { ToolCall } from "./run-tool-gate.js";
@@ -71,13 +72,21 @@ export async function arcDiscoveryTool(ctx: RunContext, call: ToolCall) {
 
 export async function arcMarketTool(ctx: RunContext, call: ToolCall) {
   const { readArcMarket } = ctx.deps;
-  const market = ArcMarketInput.safeParse(call.args);
+  const market = ArcMarketToolInput.safeParse(call.args);
   return invokeArc(
     ctx,
     call,
     "market",
     readArcMarket && market.success
-      ? (deps, actor, agentId) => readArcMarket(deps, actor, agentId, market.data)
+      ? async (deps, actor, agentId) => {
+          const { chart, ...query } = market.data;
+          const result = await readArcMarket(deps, actor, agentId, query);
+          if (!chart) return result;
+          const block = marketChart(query, result);
+          const message = await publishMessage(ctx.deps, ctx.run, "bot", [block]).catch(() => null);
+          // Keep the attachment receipt visible when the runtime clips long candle windows.
+          return { chartAttached: Boolean(message), ...(result as object) };
+        }
       : undefined,
   );
 }

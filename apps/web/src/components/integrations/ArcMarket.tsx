@@ -1,30 +1,9 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { arcMarket as marketSchema } from "@saygoru/contracts";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { z } from "zod";
+import type { z } from "zod";
 
-const marketSchema = z.object({
-  venue: z.string(),
-  symbol: z.string(),
-  interval: z.string(),
-  candles: z.array(
-    z.object({
-      time: z.number().int().nonnegative(),
-      open: z.number(),
-      high: z.number(),
-      low: z.number(),
-      close: z.number(),
-      volume: z.number().nonnegative().nullable(),
-    }),
-  ),
-  positions: z.array(
-    z.object({
-      side: z.enum(["long", "short"]),
-      size: z.string(),
-      entry: z.number(),
-    }),
-  ),
-});
 type Market = z.infer<typeof marketSchema>;
 type Props = {
   agentId: string;
@@ -35,16 +14,12 @@ const price = new Intl.NumberFormat(undefined, {
   minimumFractionDigits: 2,
   maximumFractionDigits: 4,
 }).format;
-const tone = (up: boolean) =>
-  up ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400";
+const tone = (up: boolean) => (up ? "text-[var(--arc-long)]" : "text-[var(--arc-short)]");
 
 export function ArcMarket(props: Props) {
   const [open, setOpen] = useState(false);
   return (
-    <details
-      className="border-y border-border py-3"
-      onToggle={(event) => setOpen(event.currentTarget.open)}
-    >
+    <details onToggle={(event) => setOpen(event.currentTarget.open)}>
       <summary className="cursor-pointer font-medium">
         <Trans>Market chart</Trans>
       </summary>
@@ -110,7 +85,7 @@ function MarketPanel({ agentId, request }: Props) {
               type="button"
               key={period}
               aria-pressed={interval === period}
-              className="rounded px-2 py-1 aria-pressed:bg-muted aria-pressed:font-bold"
+              className="rounded px-2 py-1 aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:font-semibold"
               onClick={() => setInterval(period)}
             >
               {period}
@@ -157,7 +132,8 @@ function MarketPanel({ agentId, request }: Props) {
   );
 }
 
-function Chart({ data: { candles, positions, symbol } }: { data: Market }) {
+function Chart({ data: { candles, positions: overlay, symbol } }: { data: Market }) {
+  const positions = overlay ?? [];
   const { t } = useLingui();
   // Keep the inspected candle stable when the rolling window advances.
   const [time, setTime] = useState<number | null>(null);
@@ -267,7 +243,7 @@ function Chart({ data: { candles, positions, symbol } }: { data: Market }) {
         </div>
       </div>
       <input
-        className="block w-full"
+        className="block w-full accent-[var(--arc-chart-line)]"
         type="range"
         aria-label={t`Inspect candle`}
         aria-valuetext={new Date(current.time * 1000).toLocaleString()}
@@ -282,6 +258,11 @@ function Chart({ data: { candles, positions, symbol } }: { data: Market }) {
           <Trans>Latest</Trans>
         </button>
       </div>
+      {overlay === null && (
+        <p role="status">
+          <Trans>Phoenix positions unavailable.</Trans>
+        </p>
+      )}
       {positions.map((p, i) => (
         <div key={i} className={`flex items-center gap-2 ${tone(p.side === "long")}`}>
           <span className="w-5 border-t-2 border-dashed" />

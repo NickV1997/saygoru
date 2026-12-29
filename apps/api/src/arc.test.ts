@@ -167,6 +167,20 @@ it("does not adopt a mismatched, malformed or expired grant", async () => {
   }
 });
 
+it("redeems a paired grant without a scheduled expiry and still checks revocation", async () => {
+  const { call, start, remote, stored } = fixture();
+  await start();
+  const issued = { ...grant, expiresAt: "9999-12-31T23:59:59.999Z" };
+  remote
+    .mockResolvedValueOnce(Response.json(issued))
+    .mockResolvedValueOnce(Response.json(issued))
+    .mockResolvedValueOnce(new Response(null, { status: 401 }));
+  expect(await (await call("/poll", { id })).json()).toEqual({ connected: true });
+  expect(await (await call()).json()).toMatchObject({ connected: true, expiresAt: null });
+  expect(await (await call()).json()).toMatchObject({ connected: false });
+  expect(stored()).toBeUndefined();
+});
+
 it("uses only encrypted private storage, checks live status and retries failed revocation", async () => {
   const { call, start, remote, stored } = fixture();
   await start();
@@ -287,15 +301,22 @@ it.each(["pair", "settings"])("[%s] reads only the approved agent, strips extra 
   expect(last).toMatchObject({ spotValueUsd: null, pricedSubtotalUsd: 25, holdings: [{ isNative: true }] });
   expect(remote).toHaveBeenLastCalledWith(`${origin}/api/agent/finance?section=holdings&limit=1&offset=2`, expect.objectContaining({ method: "GET" }));
   const positions = [
-    { kind: "prediction", marketId: "m", side: "no", size: "1.25", claimable: true, valueUsd: 5 },
-    { kind: "earn", receiptMint: row.mint, shares: "0.5", underlying: row },
-    { kind: "borrow", vaultId: 7, liquidated: false, collateral: row, debt: row },
+    { kind: "prediction", marketId: "m", side: "no", size: "1.25", claimable: true, valueUsd: 5, pnlAfterFeesUsd: -1, profitIfCorrectUsd: 2 },
+    { kind: "earn", receiptMint: row.mint, shares: "0.5", underlying: row, totalApyBps: 441, earningsUsd: null },
+    { kind: "borrow", vaultId: 7, liquidated: false, collateral: row, debt: row, healthFactor: 1.5, health: "Good", ltvBps: 5000 },
   ];
   const positionPage = { ...data, holdings: null, unavailablePositions: ["phoenix"], positions };
   remote.mockResolvedValueOnce(Response.json({ ...positionPage, positions: positions.map(p => ({ ...p, owner: token })) }));
   const account = await readArcFinance(deps, actor, "a", { section: "positions" }, enabled, remote);
   expect(account.positions).toEqual(positions);
   expect(account.unavailablePositions).toEqual(["phoenix"]);
+  const perp = { kind: "phoenix", market: "SOL", side: "long", size: "1", entryPriceUsd: 100, markPriceUsd: 110,
+    unrealizedPnlUsd: 9.79, grossPnlUsd: 10, openingFeeUsd: 0.1, closingFeeUsd: 0.11, totalFeesUsd: 0.21,
+    pnlPercent: 9.79, unsettledFundingUsd: -1, subaccountIndex: 0, marginType: "cross", leverage: 2,
+    liquidationPriceUsd: null, takeProfitPriceUsd: 130, stopLossPriceUsd: 90 };
+  remote.mockResolvedValueOnce(Response.json({ ...data, holdings: null, positions: [perp], openOrders: [], openOrdersTruncated: false }));
+  expect(await readArcFinance(deps, actor, "a", { section: "positions" }, enabled, remote))
+    .toMatchObject({ positions: [perp], openOrders: [], openOrdersTruncated: false });
   expect(account.spotValueUsd).toBeNull();
   remote.mockResolvedValueOnce(Response.json({ ...positionPage, positions: [{ ...positions[2], debt: { ...row, amount: "-1" } }] }));
   await expect(read()).rejects.toThrow();
@@ -454,9 +475,11 @@ it.each(["pair", "settings"])("[%s] reads only bounded, validated discovery data
     mint: "So11111111111111111111111111111111111111112",
     priceUsd: null,
   };
-  const prediction = { title: "Example?", yesPrice: 0.5 };
+  const prediction = { title: "Example?", marketId: "m", yesPrice: 0.5, noPrice: 0.52, yesBid: 0.48, signalScore: 72 };
   const data = {
     tokens: Array(30).fill(coin),
+    earn: [{ receiptMint: coin.mint, mint: coin.mint, symbol: "SOL", totalApyBps: 441 }],
+    borrow: [{ vaultId: 1, collateralMint: coin.mint, collateralSymbol: "SOL", debtMint: coin.mint, borrowRateBps: 300 }],
     predictions: [prediction, { ...prediction, yesPrice: null }],
   };
   remote.mockResolvedValueOnce(Response.json({ ...data, token }));
@@ -470,6 +493,8 @@ it.each(["pair", "settings"])("[%s] reads only bounded, validated discovery data
   for (const bad of [
     { tokens: Array(31).fill(coin) },
     { predictions: Array(31).fill(prediction) },
+    { earn: Array(31).fill(data.earn[0]) },
+    { predictions: [{ ...prediction, noPrice: 1.1 }] },
     { predictions: [{ ...prediction, yesPrice: -0.1 }] },
     { predictions: [{ ...prediction, yesPrice: 1.1 }] },
   ]) {
@@ -515,6 +540,7 @@ it("offers Arc on a fresh install without making any request before consent", as
 
 
 it("reloads a full Settings grant for only its local bot and unlinks it locally", async () => {
+  const expiresAt = new Date(Date.now() + 365 * 86_400_000).toISOString();
   const { call, deps, stored, remote } = fixture();
   const scopes = ["wallet:read", "finance:read", "transfer:propose", "swap:propose", "perp:propose", "prediction:propose"];
   const info = { agentId: "saygoru", scopes, expiresAt };
@@ -549,6 +575,7 @@ it("rejects unauthorized requests, invalid keys and unusable Settings grants wit
     [401, new Response(apiKey, { status: 401 })], [403, new Response(null, { status: 403 })],
     [429, new Response(null, { status: 429 })], [502, new Response(apiKey)],
     [422, Response.json({ agentId: "a", scopes, expiresAt })],
+    [422, Response.json({ agentId: "saygoru", scopes, expiresAt: "9999-12-31T23:59:59.999Z" })],
     [422, Response.json({ agentId: "saygoru", scopes, expiresAt: new Date(0).toISOString() })],
     [502, Response.json({ agentId: "saygoru", expiresAt, scopes: ["wallet:write"] })],
   ] as const) {
@@ -558,4 +585,55 @@ it("rejects unauthorized requests, invalid keys and unusable Settings grants wit
     expect(await res.text()).not.toContain(apiKey);
     expect(stored()).toBeUndefined();
   }
+});
+
+it("reads isolated performance and enriched statement fields without accepting provider extras", async () => {
+  const { deps, authorize, remote } = fixture();
+  await authorize("settings", ["finance:read"]);
+  const empty = { asOf: new Date().toISOString(), truncated: [], holdings: null, transactions: null, positions: null };
+  const page = { section: "performance" } as const;
+  const performance = {
+    trading: null,
+    account: { status: "ready", estimated: true, startAt: 1, endAt: 86400001, missing: [], pnlUsd: 1, percent: 20 },
+    valuation: { asOf: 86400001, netUsd: 6, components: ["wallet", "earn", "borrow", "perps", "predictions", "limit-orders"]
+      .map(id => ({ id, asOf: 86400001, netUsd: 1 })) },
+  };
+  remote.mockResolvedValueOnce(Response.json({ ...empty, performance: { ...performance, token } }));
+  const result = await readArcFinance(deps, actor, "a", page, enabled, remote);
+  expect(result.performance).toEqual(performance);
+  expect(remote).toHaveBeenLastCalledWith(`${origin}/api/agent/finance?section=performance`, expect.objectContaining({ method: "GET" }));
+  await expect(readArcFinance(deps, actor, "a", { ...page, limit: 1 }, enabled, remote)).rejects.toThrow();
+  remote.mockResolvedValueOnce(Response.json({ ...empty, performance }));
+  await expect(readArcFinance(deps, actor, "a", {}, enabled, remote)).rejects.toThrow();
+  const mint = "1".repeat(32);
+  const holdings = [{ mint, symbol: "USD", amount: "2", usd: 2, name: "Dollar", priceUsd: 1, decimals: 6,
+    marketChange24h: { price: 1, percent: -1, updatedAt: 1 }, verified: true, visible: true }];
+  const transactions = [{ signature: "2".repeat(88), timestamp: 123, kind: "TRANSFER", activity: "send", status: "confirmed",
+    feeSol: 0.001, transfers: [{ mint, symbol: "USD", direction: "out", amount: 1, usdValue: 1 }] }];
+  remote.mockResolvedValueOnce(Response.json({ ...empty, holdings, transactions: [{ ...transactions[0], description: token }] }));
+  const overview = await readArcFinance(deps, actor, "a", {}, enabled, remote);
+  expect(overview.holdings).toMatchObject(holdings);
+  expect(overview.transactions).toEqual(transactions);
+});
+
+it("accepts missing Phoenix overlays, but rejects invalid market history and missing spot positions", async () => {
+  const { app, remote, authorize } = fixture();
+  await authorize("pair", ["finance:read"]);
+  const path = "/api/arc/a/market?venue=phoenix&symbol=SOL&interval=1h";
+  const candle = { time: 3600, open: 100, high: 130, low: 99, close: 125, volume: null };
+  const data = { venue: "phoenix", symbol: "SOL", interval: "1h", positions: null, candles: [candle] };
+  remote.mockResolvedValueOnce(Response.json(data));
+  expect(await (await app.request(path)).json()).toMatchObject({ ...data, summary: { latestCloseUsd: 125 } });
+  const positions = [{ side: "short", size: "1", entry: 120, markPriceUsd: 125, totalFeesUsd: 0.245,
+    unrealizedPnlUsd: -5.245, unsettledFundingUsd: 0.1, leverage: 3, isolatedMarginUsd: 40 }];
+  const openOrders = [{ symbol: "SOL", side: "bid", subaccountIndex: 1, priceUsd: 100,
+    sizeRemaining: 1, initialSize: 1, reduceOnly: true, isTrigger: false }];
+  remote.mockResolvedValueOnce(Response.json({ ...data, positions, openOrders }));
+  expect(await (await app.request(path)).json()).toMatchObject({ positions, openOrders });
+  for (const candles of [[], [candle, candle], [{ ...candle, high: 110 }], [{ ...candle, time: Date.now() }]]) {
+    remote.mockResolvedValueOnce(Response.json({ ...data, candles }));
+    expect((await app.request(path)).status).toBe(503);
+  }
+  remote.mockResolvedValueOnce(Response.json({ ...data, venue: "spot" }));
+  expect((await app.request(path.replace("phoenix", "spot"))).status).toBe(503);
 });

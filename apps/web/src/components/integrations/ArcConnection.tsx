@@ -10,12 +10,13 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { withSpaceHeaders } from "../../lib/rpc";
 import { ArcMarket } from "./ArcMarket";
+import "./arc.css";
 
 type Status = {
   enabled: boolean;
   connected: boolean;
   scopes: string[];
-  expiresAt?: string;
+  expiresAt?: string | null;
   reviewOrigin?: string;
 };
 
@@ -67,10 +68,10 @@ export function ArcAgentPicker({
   onNewBot: () => void;
 }) {
   return agents.length ? (
-    <label className="flex items-center gap-3">
+    <label className="flex flex-wrap items-center gap-3 text-sm font-medium">
       <Trans>Select a bot</Trans>
       <select
-        className="min-w-0 rounded-lg border bg-background p-2"
+        className="min-w-0 flex-1 basis-36 rounded-lg border bg-background p-2"
         value={agentId ?? ""}
         onChange={(event) => onSelect(event.target.value)}
       >
@@ -174,10 +175,14 @@ export function ArcConnection({
     );
   return (
     <section
-      className="space-y-4 rounded-xl border border-border p-4 text-sm"
+      className="space-y-4 rounded-xl border border-border bg-card p-3 text-sm sm:p-4"
       data-testid="arc-connection"
     >
-      <p role="status">
+      <p className="flex items-center gap-2 font-semibold" role="status">
+        <span
+          aria-hidden="true"
+          className={`size-2 shrink-0 rounded-full ${data.connected ? "bg-[var(--arc-long)]" : "bg-muted-foreground"}`}
+        />
         {data.connected ? <Trans>Connected to Arc</Trans> : <Trans>Not connected to Arc</Trans>}
       </p>
       <p className="text-muted-foreground">
@@ -188,11 +193,13 @@ export function ArcConnection({
           <p className="font-medium">
             <Trans>Permissions</Trans>
           </p>
-          <ul>
+          <ul className="mt-2 flex flex-wrap gap-2">
             {permissions
               .filter(([scope]) => data.scopes.includes(scope))
               .map(([scope, label]) => (
-                <li key={scope}>{label}</li>
+                <li className="rounded-xl bg-muted px-2.5 py-1 text-xs" key={scope}>
+                  {label}
+                </li>
               ))}
           </ul>
         </div>
@@ -204,7 +211,11 @@ export function ArcConnection({
           <ArcDiscoveryPanel agentId={agentId} />
         </>
       ) : null}
-      {data.connected && data.expiresAt ? (
+      {data.connected && data.expiresAt === null ? (
+        <p>
+          <Trans>Paired access lasts until revoked or replaced.</Trans>
+        </p>
+      ) : data.connected && data.expiresAt ? (
         <p>
           <Trans>Expires {new Date(data.expiresAt).toLocaleString()}</Trans>
         </p>
@@ -220,6 +231,9 @@ export function ArcConnection({
         {!data.connected && (
           <label className="block">
             <Trans>Arc API key</Trans>
+            <span className="block text-muted-foreground">
+              <Trans>New Settings keys expire 365 days after Arc issues them.</Trans>
+            </span>
             <input
               ref={keyInput}
               type="password"
@@ -228,7 +242,7 @@ export function ArcConnection({
               autoCapitalize="none"
               disabled={locked}
               required
-              className="block w-full rounded-lg border bg-background p-2"
+              className="mt-2 block w-full rounded-lg border bg-background p-2"
             />
           </label>
         )}
@@ -350,11 +364,11 @@ function ProposalCard({
       break;
   }
   return (
-    <article className="space-y-2 rounded-lg border p-3">
+    <article className="space-y-2 rounded-lg border bg-background p-3 tabular-nums">
       <dl>
         {fields.map(([label, value]) => (
           <div key={label} className="flex gap-2 justify-between">
-            <dt className="shrink-0 text-muted-foreground">{label}</dt>
+            <dt className="max-w-[45%] shrink-0 text-muted-foreground">{label}</dt>
             <dd className="break-all text-right">{value}</dd>
           </div>
         ))}
