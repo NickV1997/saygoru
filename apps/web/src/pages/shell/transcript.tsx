@@ -559,7 +559,7 @@ export const Transcript = memo(function Transcript({
                                 block.kind === "ask" ||
                                 block.kind === "mcp_approval" ||
                                 block.kind === "x_feed" ||
-                                (block.kind === "chart" && !!block.arcMarket && block.arcMarketView !== "chart"),
+                                (block.kind === "chart" && !!block.arcMarket),
                             )
                           ? "relative w-full min-w-0 max-w-full"
                           : `relative ${message.blocks.some((block) => block.kind === "app_connect") ? "w-full" : "w-fit"} min-w-0 ${bubbleFrameWidth(message.role)}`

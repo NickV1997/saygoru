@@ -93,16 +93,16 @@ it("sizes the inline card only from its own trusted frame", async () => {
   expect(one.host.querySelector("button")?.classList.contains("sr-only")).toBe(true);
   await one.unmount();
 });
-it("uses message time rather than mount time for the ten-minute deadline", async () => {
+it.each(["price", "chart"] as const)("%s uses message time rather than mount time for the ten-minute deadline", async (view) => {
   vi.useFakeTimers();
   vi.setSystemTime(Date.parse(start) + 599999);
-  const one = await mount();
+  const one = await mount(view);
   expect(one.host.querySelector("iframe")).not.toBeNull();
   await act(async () => vi.advanceTimersByTime(1));
   expect(one.host.querySelector("iframe")).toBeNull();
   expect(one.host.childElementCount).toBe(0);
   await one.unmount();
-  const two = await mount();
+  const two = await mount(view);
   expect(two.host.querySelector("iframe")).toBeNull();
   await two.unmount();
 });
@@ -113,26 +113,15 @@ it("falls back to static plot for invalid origin", async () => {
   await view.unmount();
 });
 
-it("mounts the chart only while the chip's dialog is open", async () => {
+it("shows the interactive chart inline without a dialog or opener", async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date(start));
   const chart = await mount("chart");
-  expect(chart.host.querySelector("iframe")).toBeNull();
-  expect(chart.host.querySelector("button")?.textContent).toBe("SOL chart");
-  expect(chart.host.querySelector("button svg")).not.toBeNull();
-  expect(chart.host.querySelectorAll("button")).toHaveLength(1);
-  expect(chart.host.querySelector("button img")?.getAttribute("src")).toBe(
-    "/integrations/market/sol.png",
-  );
-  await act(async () => chart.host.querySelector("button")!.click());
-  expect(
-    document.querySelector('[role="dialog"] iframe')?.getAttribute("src"),
-  ).toBe(
+  expect(chart.host.querySelector("iframe")?.src).toBe(
     "https://arc.example/embed/market?view=chart&venue=phoenix&symbol=SOL&interval=1h",
   );
-  await act(async () =>
-    document
-      .querySelector<HTMLButtonElement>('[aria-label="Close chart"]')!
-      .click(),
-  );
-  expect(document.querySelector("iframe")).toBeNull();
+  expect(chart.host.querySelector('[aria-haspopup="dialog"]')).toBeNull();
+  await act(async () => chart.host.querySelector<HTMLButtonElement>('[aria-label="Close chart"]')!.click());
+  expect(chart.host.childElementCount).toBe(0);
   await chart.unmount();
 });
