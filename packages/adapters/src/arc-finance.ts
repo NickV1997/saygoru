@@ -109,13 +109,18 @@ export async function arcMarketTool(ctx: RunContext, call: ToolCall) {
       ? async (deps, actor, agentId) => {
           const { chart, ...query } = market.data;
           const result = await readArcMarket(deps, actor, agentId, query);
-          if (!chart) return result;
-          const block = marketChart(query, result);
+          // The embed supports a narrower spot market set than the candle API.
+          const live = query.venue === "phoenix" || (query.symbol === "SOL" && query.interval !== "5m");
+          if (!live && !chart) return result;
+          const block = {
+            ...marketChart(query, result),
+            ...(live ? { arcMarket: query, arcMarketView: chart ? "chart" as const : "price" as const } : {}),
+          };
           const message = await publishMessage(ctx.deps, ctx.run, "bot", [
             block,
           ]).catch(() => null);
           // Keep the attachment receipt visible when the runtime clips long candle windows.
-          return { chartAttached: Boolean(message), ...(result as object) };
+          return { [chart ? "chartAttached" : "priceAttached"]: Boolean(message), ...(result as object) };
         }
       : undefined,
   );

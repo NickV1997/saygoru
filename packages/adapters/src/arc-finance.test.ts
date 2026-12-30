@@ -19,7 +19,7 @@ function fixture() {
     .mockResolvedValue({ tokens: [], predictions: null });
   const readArcMarket = vi
     .fn()
-    .mockResolvedValue({ summary: "market summary" });
+    .mockResolvedValue({ venue: "phoenix", symbol: "SOL", interval: "5m", positions: null, candles: [{ time: 3600, open: 1, close: 1, low: 1, high: 1, volume: null }] });
   const findFirst = vi.fn().mockResolvedValue({ id: "binding" });
   const prisma = {
     secret: { findFirst },
@@ -193,7 +193,7 @@ it("passes only strict market queries and trusted actor data, and masks reader e
   ])
     expect(await market(args)).toMatchObject({ error: expect.any(String) });
   expect(readArcMarket).not.toHaveBeenCalled();
-  expect(await market(query)).toEqual({ summary: "market summary" });
+  expect(await market(query)).toMatchObject({ priceAttached: false, ...query });
   expect(readArcMarket).toHaveBeenCalledWith(
     { prisma: ctx.deps.prisma, secrets: ctx.deps.secretStore },
     { ...owner, email: "owner@example.org", isDeploymentOwner: false },
@@ -367,12 +367,13 @@ it("passes exact SPL drafts without accepting supplied token-program or account 
   );
 });
 
-it("publishes only public candles inline when requested without changing the Arc query", async () => {
-  const { market, readArcMarket } = fixture();
-  const messages = await import("./run-messages.js");
-  const publish = vi
-    .spyOn(messages, "publishMessage")
-    .mockResolvedValue({} as never);
+it("publishes validated price and chart views without changing the Arc query", async () => {
+  const { ctx, market, readArcMarket } = fixture();
+  const db = await import("@saygoru/db");
+  const persist = vi.spyOn(db, "createThreadMessageInTransaction").mockResolvedValue({ id: "message" } as never);
+  const append = vi.spyOn(db, "appendEventInTransaction").mockResolvedValue({ seq: 1 } as never);
+  Object.assign(ctx.deps.prisma, { $transaction: (fn: (tx: object) => unknown) => fn({}) });
+  Object.assign(ctx.deps, { events: { notify: vi.fn().mockResolvedValue(undefined) } });
   try {
     const data = {
       ...query,
@@ -387,8 +388,23 @@ it("publishes only public candles inline when requested without changing the Arc
       })),
     };
     readArcMarket.mockResolvedValue(data);
-    await market(query);
-    expect(publish).not.toHaveBeenCalled();
+    const { MessageBlock } = await import("@saygoru/contracts");
+    for (const args of [query, { ...query, chart: false }]) {
+      expect(await market(args)).toMatchObject({ priceAttached: true });
+      const price = MessageBlock.parse(JSON.parse(JSON.stringify(persist.mock.calls.at(-1)![1].blocks[0])));
+      expect(price).toMatchObject({ kind: "chart", arcMarket: query, arcMarketView: "price" });
+      expect(JSON.stringify(price)).not.toContain("654.321");
+      expect(readArcMarket.mock.calls.at(-1)?.[3]).toEqual(query);
+    }
+    expect(append.mock.calls.at(-1)?.[1].payload).toMatchObject({ role: "bot", blocks: persist.mock.calls.at(-1)![1].blocks });
+    persist.mockClear();
+    const spot = { venue: "spot", symbol: "BTC", interval: "5m" };
+    readArcMarket.mockResolvedValue({ ...data, ...spot, positions: [] });
+    expect(await market(spot)).toMatchObject(spot);
+    expect(persist).not.toHaveBeenCalled();
+    expect(await market({ ...spot, chart: true })).toMatchObject({ chartAttached: true });
+    expect(persist.mock.calls[0]![1].blocks[0]).not.toHaveProperty("arcMarket");
+    persist.mockClear();
     const fullWindow = Array.from({ length: 100 }, (_, i) => ({
       time: 1700000000 + i * 300,
       open: 123.45678901,
@@ -433,12 +449,12 @@ it("publishes only public candles inline when requested without changing the Arc
     expect(receipt.content[0]).toMatchObject({
       text: expect.stringContaining('"chartAttached":true'),
     });
-    expect(publish).toHaveBeenCalledTimes(1);
+    expect(persist).toHaveBeenCalledTimes(1);
     expect(readArcMarket.mock.calls.at(-1)?.[3]).toEqual(query);
-    const { MessageBlock } = await import("@saygoru/contracts");
     const block = MessageBlock.parse(
-      JSON.parse(JSON.stringify(publish.mock.calls[0]![3][0])),
+      JSON.parse(JSON.stringify(persist.mock.calls[0]![1].blocks[0])),
     );
+    expect(block).toMatchObject({ arcMarket: query, arcMarketView: "chart" });
     if (block.kind !== "chart") throw new Error("Expected a chart");
     expect(JSON.stringify(block)).not.toContain("654.321");
     const { buildPlotParts } = await import("./plot-tool.js");
@@ -453,7 +469,8 @@ it("publishes only public candles inline when requested without changing the Arc
       200,
     );
   } finally {
-    publish.mockRestore();
+    persist.mockRestore();
+    append.mockRestore();
   }
 });
 
@@ -492,7 +509,7 @@ it("supports scoped reads and unsigned drafts on private schedules", async () =>
   expect(await discovery()).toHaveProperty("tokens");
   expect(
     await market({ venue: "phoenix", symbol: "SOL", interval: "5m" }),
-  ).toHaveProperty("summary");
+  ).toHaveProperty("candles");
   const propose = vi.fn().mockResolvedValue({ status: "draft" });
   ctx.deps.proposeArc = propose;
   const draft = () =>

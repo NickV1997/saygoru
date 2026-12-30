@@ -22,10 +22,10 @@ function directives(policy: string) {
 describe("app content security policy", () => {
   const policy = directives(APP_CONTENT_SECURITY_POLICY);
 
-  it("allows only the configured Arc review path, only as a frame", () => {
+  it("allows only the configured Arc review and market paths, only as a frame", () => {
     for (const arcOrigin of ["https://arc.example", "http://localhost:3100"]) {
       const extended = directives(appContentSecurityPolicy({ arcOrigin }));
-      expect(extended.get("frame-src")).toEqual(["'self'", "blob:", `${arcOrigin}/agent/review`]);
+      expect(extended.get("frame-src")).toEqual(["'self'", "blob:", `${arcOrigin}/agent/review`, `${arcOrigin}/embed/market`]);
       extended.delete("frame-src");
       const baseline = directives(APP_CONTENT_SECURITY_POLICY);
       baseline.delete("frame-src");

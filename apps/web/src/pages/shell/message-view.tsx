@@ -32,6 +32,7 @@ import {
   shouldRenderToolCard,
   toolStepCount,
 } from "../../lib/tool-activity-view";
+import { ArcMarketAttachment, attachmentMarket } from "./arc-market-attachment";
 import { ReplyLine } from "./chat-context";
 import { FALLBACK_BOT_COLOR, previewMessageText } from "./chat-shared";
 import type { ImportSetupTarget } from "./import-setup-card";
@@ -450,9 +451,25 @@ export const MessageView = memo(function MessageView({
               />
             );
           if (block.kind === "chart") {
+            const market = attachmentMarket(message.role, block);
+            const chart = <ChartBlockView name={block.name} spec={block.spec} data={block.data} />;
+            const id = `${message.threadId}:${message.id}:${i}`;
+            if (market && "botId" in artifactTarget)
+              return (
+                <ArcMarketAttachment
+                  key={id}
+                  agentId={artifactTarget.botId}
+                  attachmentId={id}
+                  createdAt={message.createdAt}
+                  market={market}
+                  view={block.arcMarketView}
+                >
+                  {chart}
+                </ArcMarketAttachment>
+              );
             return (
               <div key={i} className="flex justify-start">
-                <ChartBlockView name={block.name} spec={block.spec} data={block.data} />
+                {chart}
               </div>
             );
           }

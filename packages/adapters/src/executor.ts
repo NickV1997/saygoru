@@ -1530,7 +1530,7 @@ export function createRunExecutor(executorDeps: ExecutorDeps) {
           appNames.push("Arc (arc_propose creates drafts only; link the owner to the returned reviewUrl in Arc)");
         if (builtins.some((tool) => tool.name === "arc_market"))
           appNames.push(
-            "Arc (use arc_market for candles and arc_discovery for tokens and prediction markets; read-only)",
+            "Arc (use arc_market for SOL/BTC/ETH prices (omit chart; use 1h for spot SOL unless specified), arc_market with chart=true for charts, and arc_discovery for other tokens and prediction markets; read-only)",
           );
         if (plaidRole !== "none" && !disabledBuiltinTools.has("read_finances"))
           appNames.push(

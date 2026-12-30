@@ -1,4 +1,5 @@
 import * as z from "zod";
+import { ArcMarketInput } from "./arc.js";
 import { AgentImportSetupItemSchema } from "./agent-import-setup.js";
 import { botSecretDestinationSchema, LoginFieldLabels } from "./bot-secrets.js";
 import { Id, ThinkingLevelSchema } from "./ids.js";
@@ -105,6 +106,8 @@ const ChartBlock = z
     name: z.string(),
     /** Declarative Observable Plot spec, validated by render_plot before publish.
         z.any keeps the inferred type JSON-assignable for persistence. */
+    arcMarket: ArcMarketInput.optional(),
+    arcMarketView: z.enum(["price", "chart"]).optional(),
     spec: ChartSpec,
     data: z.array(z.any()).max(MAX_CHART_DATA_ROWS),
   })

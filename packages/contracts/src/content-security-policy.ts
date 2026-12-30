@@ -133,7 +133,7 @@ export function appContentSecurityPolicy(extensions: ContentSecurityPolicyExtens
   const arc = parseArcOrigin(extensions.arcOrigin);
   const directives: Record<string, string[]> = {
     ...APP_DIRECTIVES,
-    ...(arc ? { "frame-src": ["'self'", "blob:", `${arc}/agent/review`] } : {}),
+    ...(arc ? { "frame-src": ["'self'", "blob:", `${arc}/agent/review`, `${arc}/embed/market`] } : {}),
     "script-src": ["'self'", ...(extensions.scriptSrc ?? [])],
     "connect-src": ["'self'", ...(extensions.connectSrc ?? [])],
   };
