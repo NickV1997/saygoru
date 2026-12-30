@@ -75,6 +75,24 @@ it("renders only the inline price and dismisses the entire attachment across rem
   expect(two.host.childElementCount).toBe(0);
   await two.unmount();
 });
+it("sizes the inline card only from its own trusted frame", async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date(start));
+  const one = await mount();
+  const frame = one.host.querySelector("iframe")!;
+  const send = (height: number, origin = "https://arc.example", source = frame.contentWindow) =>
+    window.dispatchEvent(new MessageEvent("message", {
+      origin, source, data: { type: "arc:price-height", height },
+    }));
+  send(166);
+  send(200, "https://other.example");
+  send(201, undefined, window);
+  send(9999);
+  expect(frame.style.height).toBe("166px");
+  expect(frame.parentElement?.classList.contains("border")).toBe(false);
+  expect(one.host.querySelector("button")?.classList.contains("sr-only")).toBe(true);
+  await one.unmount();
+});
 it("uses message time rather than mount time for the ten-minute deadline", async () => {
   vi.useFakeTimers();
   vi.setSystemTime(Date.parse(start) + 599999);

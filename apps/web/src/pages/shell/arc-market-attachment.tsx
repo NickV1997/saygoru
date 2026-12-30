@@ -109,9 +109,24 @@ function MarketViews({
       window.removeEventListener("pageshow", check);
     };
   }, [visible, createdAt]);
+  const priceFrame = useRef<HTMLIFrameElement>(null);
+  useEffect(() => {
+    if (!visible) return;
+    const resize = (event: MessageEvent) => {
+      const frame = priceFrame.current;
+      if (!frame || event.origin !== origin || event.source !== frame.contentWindow) return;
+      const { type, height } = event.data ?? {};
+      if (type === "arc:price-height" && Number.isInteger(height) && height > 0 && height <= 800) {
+        frame.style.height = `${height}px`;
+      }
+    };
+    window.addEventListener("message", resize);
+    return () => window.removeEventListener("message", resize);
+  }, [visible, origin]);
   const label = market.symbol + (market.venue === "phoenix" ? "-PERP" : "");
   const frame = (view: "price" | "chart") => (
     <iframe
+      ref={view === "price" ? priceFrame : undefined}
       title={
         view === "price" ? t`${label} live price` : t`${label} market chart`
       }
@@ -120,7 +135,7 @@ function MarketViews({
       src={`${origin}/embed/market?${new URLSearchParams({ view, venue: market.venue, symbol: market.symbol, interval: market.interval })}`}
       className={
         view === "price"
-          ? "block h-[22rem] w-full border-0 sm:h-80"
+          ? "block h-56 w-full border-0"
           : "min-h-0 w-full flex-1 rounded-xl border-0"
       }
     />
@@ -128,8 +143,9 @@ function MarketViews({
   if (view === "price") {
     if (!visible || !live(createdAt)) return null;
     return (
-      <div className="my-2 flex w-full min-w-0 max-w-2xl flex-col items-end rounded-xl border p-1">
+      <div className="relative my-2 w-full min-w-0 max-w-2xl">
         <Button
+          className="sr-only focus:not-sr-only focus:absolute focus:right-0"
           variant="ghost"
           size="icon-sm"
           aria-label={t`Close live price`}
