@@ -89,6 +89,7 @@ it("sizes the inline card only from its own trusted frame", async () => {
   send(201, undefined, window);
   send(9999);
   expect(frame.style.height).toBe("166px");
+  expect(frame.classList.contains("pointer-events-none")).toBe(true);
   expect(frame.parentElement?.classList.contains("border")).toBe(false);
   expect(one.host.querySelector("button")?.classList.contains("sr-only")).toBe(true);
   await one.unmount();
@@ -117,6 +118,7 @@ it("shows the interactive chart inline without a dialog or opener", async () => 
   vi.useFakeTimers();
   vi.setSystemTime(new Date(start));
   const chart = await mount("chart");
+  expect(chart.host.querySelector("iframe")?.classList.contains("pointer-events-none")).toBe(false);
   expect(chart.host.querySelector("iframe")?.src).toBe(
     "https://arc.example/embed/market?view=chart&venue=phoenix&symbol=SOL&interval=1h",
   );

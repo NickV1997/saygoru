@@ -143,7 +143,7 @@ function MarketViews({
         src={`${origin}/embed/market?${new URLSearchParams({ view, venue: market.venue, symbol: market.symbol, interval: market.interval })}`}
         className={
           view === "price"
-            ? "block h-56 w-full rounded-[clamp(25.08px,8.36cqw,33.44px)] border-0 bg-transparent [color-scheme:dark]"
+            ? "pointer-events-none block h-56 w-full rounded-[clamp(25.08px,8.36cqw,33.44px)] border-0 bg-transparent [color-scheme:dark]"
             : "block h-[42rem] w-full rounded-xl border-0 [color-scheme:dark]"
         }
       />
