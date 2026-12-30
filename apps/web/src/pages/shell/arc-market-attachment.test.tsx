@@ -116,6 +116,8 @@ it("falls back to static plot for invalid origin", async () => {
 it("mounts the chart only while the chip's dialog is open", async () => {
   const chart = await mount("chart");
   expect(chart.host.querySelector("iframe")).toBeNull();
+  expect(chart.host.querySelector("button")?.textContent).toBe("SOL chart");
+  expect(chart.host.querySelector("button svg")).not.toBeNull();
   expect(chart.host.querySelectorAll("button")).toHaveLength(1);
   expect(chart.host.querySelector("button img")?.getAttribute("src")).toBe(
     "/integrations/market/sol.png",

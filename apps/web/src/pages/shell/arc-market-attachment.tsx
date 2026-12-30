@@ -8,7 +8,7 @@ import {
   DialogContent,
   DialogTitle,
 } from "@saygoru/ui-web";
-import { X } from "lucide-react";
+import { ChevronDown, X } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useArcStatus } from "../../components/integrations/ArcConnection";
 
@@ -135,7 +135,7 @@ function MarketViews({
       src={`${origin}/embed/market?${new URLSearchParams({ view, venue: market.venue, symbol: market.symbol, interval: market.interval })}`}
       className={
         view === "price"
-          ? "block h-56 w-full border-0"
+          ? "block h-56 w-full rounded-[clamp(25.08px,8.36cqw,33.44px)] border-0 bg-transparent [color-scheme:dark]"
           : "min-h-0 w-full flex-1 rounded-xl border-0"
       }
     />
@@ -143,7 +143,7 @@ function MarketViews({
   if (view === "price") {
     if (!visible || !live(createdAt)) return null;
     return (
-      <div className="relative my-2 w-full min-w-0 max-w-2xl">
+      <div className="relative my-2 w-full min-w-0 max-w-2xl [container-type:inline-size]">
         <Button
           className="sr-only focus:not-sr-only focus:absolute focus:right-0"
           variant="ghost"
@@ -170,7 +170,7 @@ function MarketViews({
         ref={chip}
         variant="outline"
         aria-haspopup="dialog"
-        aria-label={t`Open ${label} chart`}
+        aria-label={t`Open ${market.symbol} chart (${label}, ${market.interval})`}
         onClick={() => setOpen(true)}
       >
         <img
@@ -178,7 +178,8 @@ function MarketViews({
           className="size-6 rounded-full"
           src={`/integrations/market/${{ SOL: "sol.png", BTC: "btc.png", ETH: "eth.svg" }[market.symbol]}`}
         />
-        {label} · {market.interval}
+        {t`${market.symbol} chart`}
+        <ChevronDown aria-hidden="true" />
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent
