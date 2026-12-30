@@ -1,5 +1,6 @@
 import {
   ArcRequestError,
+  arcMarket,
   ArcFinanceInput,
   ArcProposalToolInput,
 } from "@saygoru/contracts";
@@ -108,7 +109,13 @@ export async function arcMarketTool(ctx: RunContext, call: ToolCall) {
     readArcMarket && market.success
       ? async (deps, actor, agentId) => {
           const { chart, ...query } = market.data;
-          const result = await readArcMarket(deps, actor, agentId, query);
+          const result = arcMarket.parse(await readArcMarket(deps, actor, agentId, query));
+          if (query.venue === "phoenix") {
+            const now = Date.now();
+            const isFresh = (time: number) => time <= now && now - time <= 300_000;
+            if (result.stats && !isFresh(result.stats.updatedAtMs)) result.stats = null;
+            if (result.book && !isFresh(result.book.fetchedAtMs)) result.book = null;
+          }
           // The embed supports a narrower spot market set than the candle API.
           const live = query.venue === "phoenix" || (query.symbol === "SOL" && query.interval !== "5m");
           if (!live && !chart) return result;
@@ -120,7 +127,7 @@ export async function arcMarketTool(ctx: RunContext, call: ToolCall) {
             block,
           ]).catch(() => null);
           // Keep the attachment receipt visible when the runtime clips long candle windows.
-          return { [chart ? "chartAttached" : "priceAttached"]: Boolean(message), ...(result as object) };
+          return { [chart ? "chartAttached" : "priceAttached"]: Boolean(message), ...result };
         }
       : undefined,
   );

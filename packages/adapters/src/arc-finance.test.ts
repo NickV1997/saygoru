@@ -559,6 +559,12 @@ it("preserves Arc public SOL wire data through parsing and agent tool text forma
     const text = serializeToolResult(await market(args), "current", "arc_market", args);
     expect(text).toContain(`"stats":${JSON.stringify(wire.stats)}`);
     expect(text).toContain(`"book":${JSON.stringify(wire.book)}`);
+    clock.mockReturnValue(Math.max(wire.stats.updatedAtMs, wire.book.fetchedAtMs) + 300_001);
+    readArcMarket.mockResolvedValueOnce(parsed);
+    expect(await market(args)).toMatchObject({ stats: null, book: null });
+    clock.mockReturnValue(wire.book.fetchedAtMs);
+    readArcMarket.mockResolvedValueOnce({ ...parsed, stats: { ...parsed.stats, updatedAtMs: wire.book.fetchedAtMs + 1 } });
+    expect(await market(args)).toMatchObject({ stats: null, book: wire.book });
   } finally {
     clock.mockRestore();
   }
