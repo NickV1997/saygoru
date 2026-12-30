@@ -106,6 +106,11 @@ msgstr "{0} calls"
 msgid "{0} calls had no price"
 msgstr "{0} calls had no price"
 
+#. placeholder {0}: market.symbol
+#: src/pages/shell/arc-market-attachment.tsx
+msgid "{0} chart"
+msgstr "{0} chart"
+
 #. placeholder {0}: block.name
 #: src/pages/shell/message-cards.tsx
 msgid "{0} connection"
@@ -238,6 +243,14 @@ msgstr "{hiddenSelectedCount, plural, one {# selected model is hidden by your se
 #: src/lib/relative-time.ts
 msgid "{hours}h ago"
 msgstr "{hours}h ago"
+
+#: src/pages/shell/arc-market-attachment.tsx
+msgid "{label} live price"
+msgstr "{label} live price"
+
+#: src/pages/shell/arc-market-attachment.tsx
+msgid "{label} market chart"
+msgstr "{label} market chart"
 
 #: src/components/markdown-copy.tsx
 msgid "{label}, empty"
@@ -1408,6 +1421,7 @@ msgstr "Clearing…"
 msgid "Close"
 msgstr "Close"
 
+#: src/pages/shell/arc-market-attachment.tsx
 #: src/pages/shell/message-cards.tsx
 msgid "Close chart"
 msgstr "Close chart"
@@ -1423,6 +1437,10 @@ msgstr "Close image preview"
 #: src/pages/PluginsOverlay.tsx
 msgid "Close integrations"
 msgstr "Close integrations"
+
+#: src/pages/shell/arc-market-attachment.tsx
+msgid "Close live price"
+msgstr "Close live price"
 
 #: src/pages/McpServersOverlay.tsx
 msgid "Close MCP servers"
@@ -4475,6 +4493,12 @@ msgstr "Open"
 #: src/pages/shell/sidebar-roster.tsx
 msgid "Open {0}"
 msgstr "Open {0}"
+
+#. placeholder {0}: market.symbol
+#. placeholder {1}: market.interval
+#: src/pages/shell/arc-market-attachment.tsx
+msgid "Open {0} chart ({label}, {1})"
+msgstr "Open {0} chart ({label}, {1})"
 
 #: src/pages/shell/import-setup-card.tsx
 msgid "Open {name}"

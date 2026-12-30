@@ -106,6 +106,11 @@ msgstr ""
 msgid "{0} calls had no price"
 msgstr ""
 
+#. placeholder {0}: market.symbol
+#: src/pages/shell/arc-market-attachment.tsx
+msgid "{0} chart"
+msgstr ""
+
 #. placeholder {0}: block.name
 #: src/pages/shell/message-cards.tsx
 msgid "{0} connection"
@@ -238,6 +243,14 @@ msgstr ""
 #: src/lib/relative-time.ts
 msgid "{hours}h ago"
 msgstr "{hours} घंटे पहले"
+
+#: src/pages/shell/arc-market-attachment.tsx
+msgid "{label} live price"
+msgstr ""
+
+#: src/pages/shell/arc-market-attachment.tsx
+msgid "{label} market chart"
+msgstr ""
 
 #: src/components/markdown-copy.tsx
 msgid "{label}, empty"
@@ -1408,6 +1421,7 @@ msgstr "साफ़ किया जा रहा है…"
 msgid "Close"
 msgstr "बंद करें"
 
+#: src/pages/shell/arc-market-attachment.tsx
 #: src/pages/shell/message-cards.tsx
 msgid "Close chart"
 msgstr "चार्ट बंद करें"
@@ -1423,6 +1437,10 @@ msgstr "छवि प्रीव्यू बंद करें"
 #: src/pages/PluginsOverlay.tsx
 msgid "Close integrations"
 msgstr "इंटीग्रेशन बंद करें"
+
+#: src/pages/shell/arc-market-attachment.tsx
+msgid "Close live price"
+msgstr ""
 
 #: src/pages/McpServersOverlay.tsx
 msgid "Close MCP servers"
@@ -4474,6 +4492,12 @@ msgstr "खोलें"
 #. placeholder {0}: headerName(group)
 #: src/pages/shell/sidebar-roster.tsx
 msgid "Open {0}"
+msgstr ""
+
+#. placeholder {0}: market.symbol
+#. placeholder {1}: market.interval
+#: src/pages/shell/arc-market-attachment.tsx
+msgid "Open {0} chart ({label}, {1})"
 msgstr ""
 
 #: src/pages/shell/import-setup-card.tsx

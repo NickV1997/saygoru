@@ -107,6 +107,11 @@ msgstr ""
 msgid "{0} calls had no price"
 msgstr ""
 
+#. placeholder {0}: market.symbol
+#: src/pages/shell/arc-market-attachment.tsx
+msgid "{0} chart"
+msgstr ""
+
 #. placeholder {0}: block.name
 #: src/pages/shell/message-cards.tsx
 msgid "{0} connection"
@@ -239,6 +244,14 @@ msgstr ""
 #: src/lib/relative-time.ts
 msgid "{hours}h ago"
 msgstr "{hours} 小時前"
+
+#: src/pages/shell/arc-market-attachment.tsx
+msgid "{label} live price"
+msgstr ""
+
+#: src/pages/shell/arc-market-attachment.tsx
+msgid "{label} market chart"
+msgstr ""
 
 #: src/components/markdown-copy.tsx
 msgid "{label}, empty"
@@ -1409,6 +1422,7 @@ msgstr "正在清空…"
 msgid "Close"
 msgstr "關閉"
 
+#: src/pages/shell/arc-market-attachment.tsx
 #: src/pages/shell/message-cards.tsx
 msgid "Close chart"
 msgstr "關閉圖表"
@@ -1424,6 +1438,10 @@ msgstr "關閉圖片預覽"
 #: src/pages/PluginsOverlay.tsx
 msgid "Close integrations"
 msgstr "關閉整合"
+
+#: src/pages/shell/arc-market-attachment.tsx
+msgid "Close live price"
+msgstr ""
 
 #: src/pages/McpServersOverlay.tsx
 msgid "Close MCP servers"
@@ -4476,6 +4494,12 @@ msgstr "開啟"
 #: src/pages/shell/sidebar-roster.tsx
 msgid "Open {0}"
 msgstr "開啟 {0}"
+
+#. placeholder {0}: market.symbol
+#. placeholder {1}: market.interval
+#: src/pages/shell/arc-market-attachment.tsx
+msgid "Open {0} chart ({label}, {1})"
+msgstr ""
 
 #: src/pages/shell/import-setup-card.tsx
 msgid "Open {name}"
